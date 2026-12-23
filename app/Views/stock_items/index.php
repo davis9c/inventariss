@@ -1,6 +1,17 @@
 ﻿<?= view('layout/header', ['title' => 'Barang Stok']) ?>
 <?= view('layout/navbar') ?>
 
+<?php
+$locationId = $locationId ?? null;
+$selectedLocationName = $locationId === null ? 'Semua Lokasi' : 'Lokasi tidak tersedia';
+foreach ($locations as $location) {
+    if ($locationId !== null && (int) $location['id'] === $locationId) {
+        $selectedLocationName = $location['name'];
+        break;
+    }
+}
+?>
+
 <div class="mb-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -12,6 +23,23 @@
         </div>
 
         <div class="d-flex gap-2">
+            <div class="dropdown">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                    Lokasi: <?= esc($selectedLocationName) ?>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item<?= $locationId === null ? ' active' : '' ?>"
+                           href="<?= base_url('stock-items') ?>">Semua Lokasi</a>
+                    </li>
+                    <?php foreach ($locations as $location): ?>
+                        <li>
+                            <a class="dropdown-item<?= $locationId === (int) $location['id'] ? ' active' : '' ?>"
+                               href="<?= base_url('stock-items?location_id=' . $location['id']) ?>"><?= esc($location['name']) ?></a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
             <div class="dropdown">
                 <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
                     Export
@@ -318,7 +346,7 @@
     }
 
     var dt = Inventaris.datatable('#tabel-stock', {
-        url: Inventaris.baseUrl + 'stock-items?format=json',
+        url: Inventaris.baseUrl + 'stock-items?format=json<?= $locationId !== null ? '&location_id=' . $locationId : '' ?>',
         columns: [
             { data: 'image_id', orderable: false, searchable: false, render: function (data, type, row) { return thumbHtml(row); } },
             { data: 'item_code' },
@@ -333,7 +361,7 @@
         ]
     });
 
-    Inventaris.bindExport(dt, Inventaris.baseUrl + 'stock-items/export');
+    Inventaris.bindExport(dt, Inventaris.baseUrl + 'stock-items/export<?= $locationId !== null ? '?location_id=' . $locationId : '' ?>');
 
     var editForm = document.getElementById('editStockForm');
     var editModal = null;
@@ -516,7 +544,7 @@
     var wantEdit = params.get('edit');
 
     if (wantCreate || wantEdit) {
-        window.history.replaceState({}, document.title, Inventaris.baseUrl + 'stock-items');
+        window.history.replaceState({}, document.title, Inventaris.baseUrl + 'stock-items<?= $locationId !== null ? '?location_id=' . $locationId : '' ?>');
     }
 
     if (wantCreate) {

@@ -114,6 +114,7 @@ class Asset extends BaseController
             'locations' => $locationBuilder
                 ->orderBy('name', 'ASC')
                 ->findAll(),
+            'locationId' => $this->listLocationFilterId(),
         ]);
     }
 
@@ -139,6 +140,10 @@ class Asset extends BaseController
 
         if (has_location_restriction()) {
             $builder->whereIn('assets.location_id', user_location_ids());
+        }
+
+        if (($locationId = $this->listLocationFilterId()) !== null) {
+            $builder->where('assets.location_id', $locationId);
         }
     }
 

@@ -138,6 +138,16 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Nilai filter lokasi dari ?location_id=... (null bila tidak ada).
+     */
+    protected function listLocationFilterId(): ?int
+    {
+        $id = (int) $this->request->getGet('location_id');
+
+        return $id > 0 ? $id : null;
+    }
+
+    /**
      * Nilai pencarian DataTables (?search[value]=...) untuk export tabel.
      */
     protected function exportSearch(): string

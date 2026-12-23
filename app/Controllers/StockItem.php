@@ -115,6 +115,7 @@ class StockItem extends BaseController
             'locations' => $locationBuilder
                 ->orderBy('name', 'ASC')
                 ->findAll(),
+            'locationId' => $this->listLocationFilterId(),
         ]);
     }
 
@@ -139,6 +140,10 @@ class StockItem extends BaseController
 
         if (has_location_restriction()) {
             $builder->whereIn('stock_items.location_id', user_location_ids());
+        }
+
+        if (($locationId = $this->listLocationFilterId()) !== null) {
+            $builder->where('stock_items.location_id', $locationId);
         }
 
         if (! $this->isSuperAdmin()) {
