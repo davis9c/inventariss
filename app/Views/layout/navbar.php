@@ -114,6 +114,10 @@ if ($isSuperAdmin || in_array('Admin Inventaris', $roles)) {
         ['access-profiles', 'Profile Akses', base_url('access-profiles')],
     ];
 }
+
+if ($isSuperAdmin) {
+    $administrasi[] = ['api-keys', 'API Key', base_url('api-keys')];
+}
 ?>
 
 <!-- Topbar: seluruh navigasi memakai komponen navbar + dropdown Bootstrap -->

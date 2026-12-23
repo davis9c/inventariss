@@ -444,6 +444,51 @@ $routes->group(
 
 /*
 |--------------------------------------------------------------------------
+| API Key (khusus Super Admin)
+|--------------------------------------------------------------------------
+*/
+
+$routes->group(
+    'api-keys',
+    [
+        'filter' => [
+            'auth',
+            'role:Super Admin',
+        ],
+    ],
+    static function ($routes) {
+        $routes->get('/', 'ApiKey::index');
+        $routes->post('store', 'ApiKey::store');
+        $routes->get('data/(:num)', 'ApiKey::data/$1');
+        $routes->post('update/(:num)', 'ApiKey::update/$1');
+        $routes->post('toggle/(:num)', 'ApiKey::toggle/$1');
+        $routes->post('delete/(:num)', 'ApiKey::delete/$1');
+    }
+);
+
+
+/*
+|--------------------------------------------------------------------------
+| API publik untuk integrasi aplikasi lain (APP Maintenance)
+|--------------------------------------------------------------------------
+|
+| Autentikasi pakai header X-API-Key lewat filter `apikey`, bukan session.
+| Key dikelola Super Admin di /api-keys.
+|
+*/
+
+$routes->group(
+    'api/v1',
+    ['filter' => 'apikey'],
+    static function ($routes) {
+        $routes->get('assets', 'Api::assets');
+        $routes->patch('assets/(:num)/condition', 'Api::updateCondition/$1');
+    }
+);
+
+
+/*
+|--------------------------------------------------------------------------
 | Help / Panduan Akses
 |--------------------------------------------------------------------------
 |
