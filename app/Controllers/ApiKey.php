@@ -26,15 +26,17 @@ class ApiKey extends BaseController
 
             return $this->respondAjax($this->datatableResponse(
                 'api_keys',
-                static fn ($b) => $b->select('id, name, key_prefix, is_active, expires_at, request_count, last_used_at, created_at'),
-                ['name', 'key_prefix'],
+                static fn ($b) => $b->select('id, name, scopes, key_prefix, is_active, expires_at, rate_limit_per_minute, request_quota, request_count, last_used_at, created_at'),
+                ['name', 'key_prefix', 'scopes'],
                 [
                     0 => 'name',
                     1 => 'key_prefix',
-                    2 => 'is_active',
-                    3 => 'request_count',
-                    4 => 'expires_at',
-                    5 => 'last_used_at',
+                    2 => 'scopes',
+                    3 => 'rate_limit_per_minute',
+                    4 => 'request_count',
+                    5 => 'is_active',
+                    6 => 'expires_at',
+                    7 => 'last_used_at',
                 ],
                 'created_at',
                 'DESC'
@@ -70,12 +72,16 @@ class ApiKey extends BaseController
         $key = ApiKeyModel::makeKey();
 
         $this->apiKeyModel->insert([
-            'name'         => $data['name'],
-            'key_prefix'   => $key['prefix'],
-            'key_hash'     => $key['hash'],
-            'is_active'    => 1,
-            'expires_at'   => $data['expires_at'],
-            'request_count' => 0,
+            'name'                  => $data['name'],
+            'scopes'                => $data['scopes'],
+            'key_prefix'            => $key['prefix'],
+            'key_hash'              => $key['hash'],
+            'is_active'             => 1,
+            'expires_at'            => $data['expires_at'],
+            'rate_limit_per_minute' => $data['rate_limit_per_minute'],
+            'request_quota'         => $data['request_quota'],
+            'rate_count'            => 0,
+            'request_count'         => 0,
         ]);
 
         if ($isAjax) {
@@ -99,7 +105,7 @@ class ApiKey extends BaseController
         }
 
         $row = $this->apiKeyModel
-            ->select('id, name, is_active, expires_at, request_count, last_used_at')
+            ->select('id, name, scopes, is_active, expires_at, rate_limit_per_minute, request_quota, request_count, last_used_at')
             ->find($id);
 
         if (! $row) {
@@ -107,6 +113,7 @@ class ApiKey extends BaseController
         }
 
         $row['expires_at_input'] = date('Y-m-d\TH:i', strtotime($row['expires_at']));
+        $row['scopes_list']      = ApiKeyModel::parseScopes($row['scopes']);
 
         return $this->respondAjax($row);
     }
@@ -138,8 +145,11 @@ class ApiKey extends BaseController
         }
 
         $this->apiKeyModel->update($id, [
-            'name'       => $data['name'],
-            'expires_at' => $data['expires_at'],
+            'name'                  => $data['name'],
+            'expires_at'            => $data['expires_at'],
+            'scopes'                => $data['scopes'],
+            'rate_limit_per_minute' => $data['rate_limit_per_minute'],
+            'request_quota'         => $data['request_quota'],
         ]);
 
         if ($isAjax) {
@@ -188,7 +198,9 @@ class ApiKey extends BaseController
     }
 
     /**
-     * @return array{name?:string, expires_at?:string, errors?:array<string,string>}
+     * @return array{name?:string, expires_at?:string, scopes?:string,
+     *               rate_limit_per_minute?:int, request_quota?:?int,
+     *               errors?:array<string,string>}
      */
     private function validatedInput(): array
     {
@@ -208,13 +220,45 @@ class ApiKey extends BaseController
             $errors['expires_at'] = 'Masa berlaku harus setelah waktu sekarang.';
         }
 
+        $scopesRaw = $this->request->getPost('scopes');
+        $scopesRaw = is_array($scopesRaw) ? $scopesRaw : [];
+        $scopes = array_values(array_unique(array_filter($scopesRaw, 'is_string')));
+
+        if ($scopes === []) {
+            $errors['scopes'] = 'Pilih minimal satu scope.';
+        } elseif (array_diff($scopes, array_keys(ApiKeyModel::SCOPES)) !== []) {
+            $errors['scopes'] = 'Scope tidak dikenal.';
+        }
+
+        $rateRaw = trim((string) $this->request->getPost('rate_limit_per_minute'));
+        $rate = $rateRaw === '' ? ApiKeyModel::DEFAULT_RATE_LIMIT : filter_var(
+            $rateRaw,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        if ($rate === false) {
+            $errors['rate_limit_per_minute'] = 'Rate limit harus berupa bilangan bulat minimal 1.';
+        }
+
+        $quotaRaw = trim((string) $this->request->getPost('request_quota'));
+        $quota = null;
+        if ($quotaRaw !== '') {
+            $quota = filter_var($quotaRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($quota === false) {
+                $errors['request_quota'] = 'Kuota harus berupa bilangan bulat minimal 1, atau kosongkan untuk tanpa batas.';
+            }
+        }
+
         if ($errors !== []) {
             return ['errors' => $errors];
         }
 
         return [
-            'name'       => $name,
-            'expires_at' => date('Y-m-d H:i:s', $ts),
+            'name'                  => $name,
+            'expires_at'            => date('Y-m-d H:i:s', $ts),
+            'scopes'                => ApiKeyModel::normalizeScopes($scopes),
+            'rate_limit_per_minute' => (int) $rate,
+            'request_quota'         => $quota,
         ];
     }
 }

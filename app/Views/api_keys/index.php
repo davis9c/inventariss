@@ -1,3 +1,8 @@
+<?php
+use App\Models\ApiKeyModel;
+
+$scopeOptions = ApiKeyModel::SCOPES;
+?>
 <?= view('layout/header', ['title' => 'API Key']) ?>
 <?= view('layout/navbar') ?>
 
@@ -34,8 +39,10 @@
                         <tr>
                             <th>Nama</th>
                             <th>Prefix Key</th>
-                            <th>Status</th>
+                            <th>Scope</th>
+                            <th>Rate Limit</th>
                             <th>Counter</th>
+                            <th>Status</th>
                             <th>Masa Berlaku</th>
                             <th>Terakhir Dipakai</th>
                             <th>Aksi</th>
@@ -62,6 +69,31 @@
                         <label class="form-label">Nama / Aplikasi</label>
                         <input type="text" name="name" class="form-control" maxlength="100"
                             placeholder="APP Maintenance" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Scope</label>
+                        <?php foreach ($scopeOptions as $scope => $label): ?>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="scopes[]"
+                                    value="<?= esc($scope) ?>" id="createScope_<?= esc($scope) ?>" checked>
+                                <label class="form-check-label" for="createScope_<?= esc($scope) ?>">
+                                    <?= esc($label) ?> <code><?= esc($scope) ?></code>
+                                </label>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Rate Limit / menit</label>
+                            <input type="number" name="rate_limit_per_minute" class="form-control"
+                                min="1" value="<?= ApiKeyModel::DEFAULT_RATE_LIMIT ?>" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Kuota Total Request</label>
+                            <input type="number" name="request_quota" class="form-control"
+                                min="1" placeholder="Tanpa batas">
+                            <div class="form-text">Kosongkan untuk tanpa batas.</div>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Masa Berlaku</label>
@@ -94,6 +126,31 @@
                     <div class="mb-3">
                         <label class="form-label">Nama / Aplikasi</label>
                         <input type="text" name="name" class="form-control" maxlength="100" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Scope</label>
+                        <?php foreach ($scopeOptions as $scope => $label): ?>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="scopes[]"
+                                    value="<?= esc($scope) ?>" id="editScope_<?= esc($scope) ?>">
+                                <label class="form-check-label" for="editScope_<?= esc($scope) ?>">
+                                    <?= esc($label) ?> <code><?= esc($scope) ?></code>
+                                </label>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Rate Limit / menit</label>
+                            <input type="number" name="rate_limit_per_minute" class="form-control"
+                                min="1" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Kuota Total Request</label>
+                            <input type="number" name="request_quota" class="form-control"
+                                min="1" placeholder="Tanpa batas">
+                            <div class="form-text">Kosongkan untuk tanpa batas.</div>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Masa Berlaku</label>
@@ -137,6 +194,7 @@
     'use strict';
     var baseUrl = Inventaris.baseUrl;
     var serverNow = '<?= date('Y-m-d H:i:s') ?>';
+    var scopeLabels = <?= json_encode($scopeOptions) ?>;
 
     var createModal = null;
     var editModal = null;
@@ -152,17 +210,42 @@
     function statusBadge(row) {
         if (Number(row.is_active) !== 1) return badge('Nonaktif', 'secondary');
         if (row.expires_at && row.expires_at <= serverNow) return badge('Kedaluwarsa', 'danger');
+        if (row.request_quota !== null && row.request_quota !== undefined && row.request_quota !== ''
+            && Number(row.request_count) >= Number(row.request_quota)) {
+            return badge('Kuota Habis', 'danger');
+        }
         return badge('Aktif', 'success');
+    }
+
+    function scopeBadges(scopes) {
+        var list = String(scopes || '').split(',').filter(function (s) { return s !== ''; });
+        if (!list.length) return '-';
+        return list.map(function (scope) {
+            return '<span class="badge text-bg-light border">' +
+                Inventaris.esc(scopeLabels[scope] || scope) + '</span>';
+        }).join(' ');
+    }
+
+    function counterText(row) {
+        var used = Number(row.request_count || 0).toLocaleString('id-ID');
+        if (row.request_quota === null || row.request_quota === undefined || row.request_quota === '') {
+            return used + ' / &infin;';
+        }
+        return used + ' / ' + Number(row.request_quota).toLocaleString('id-ID');
     }
 
     var dt = Inventaris.datatable('#tabel-api-keys', {
         url: baseUrl + 'api-keys?format=json',
-        order: [[4, 'desc']],
+        order: [[6, 'desc']],
         columns: [
             { data: 'name', render: function (d) { return Inventaris.esc(d); } },
             { data: 'key_prefix', render: function (d) { return '<code>' + Inventaris.esc(d) + '…</code>'; } },
+            { data: 'scopes', orderable: false, render: function (d) { return scopeBadges(d); } },
+            { data: 'rate_limit_per_minute', render: function (d) {
+                return Number(d || 0).toLocaleString('id-ID') + ' / menit';
+            } },
+            { data: 'request_count', render: function (d, type, row) { return counterText(row); } },
             { data: 'is_active', render: function (d, type, row) { return statusBadge(row); } },
-            { data: 'request_count', render: function (d) { return Number(d || 0).toLocaleString('id-ID'); } },
             { data: 'expires_at', render: function (d) { return Inventaris.esc(d || '-'); } },
             { data: 'last_used_at', render: function (d) { return Inventaris.esc(d || '-'); } },
             { data: null, orderable: false, searchable: false, render: function (d, type, row) {
@@ -240,6 +323,16 @@
                 editForm.action = baseUrl + 'api-keys/update/' + row.id;
                 editForm.elements['name'].value = row.name == null ? '' : row.name;
                 editForm.elements['expires_at'].value = row.expires_at_input || '';
+                editForm.elements['rate_limit_per_minute'].value =
+                    row.rate_limit_per_minute != null ? row.rate_limit_per_minute : 60;
+                editForm.elements['request_quota'].value =
+                    row.request_quota != null ? row.request_quota : '';
+
+                var scopes = row.scopes_list || [];
+                editForm.querySelectorAll('[name="scopes[]"]').forEach(function (cb) {
+                    cb.checked = scopes.indexOf(cb.value) !== -1;
+                });
+
                 Inventaris.clearErrors(editForm);
                 if (!editModal) editModal = Inventaris.openModal('editKeyModal');
                 else editModal.show();

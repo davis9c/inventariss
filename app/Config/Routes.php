@@ -479,10 +479,13 @@ $routes->group(
 
 $routes->group(
     'api/v1',
-    ['filter' => 'apikey'],
     static function ($routes) {
-        $routes->get('assets', 'Api::assets');
-        $routes->patch('assets/(:num)/condition', 'Api::updateCondition/$1');
+        $routes->get('assets', 'Api::assets', ['filter' => 'apikey:' . \App\Models\ApiKeyModel::SCOPE_ASSETS_READ]);
+        $routes->patch(
+            'assets/(:num)/condition',
+            'Api::updateCondition/$1',
+            ['filter' => 'apikey:' . \App\Models\ApiKeyModel::SCOPE_ASSETS_CONDITION]
+        );
     }
 );
 

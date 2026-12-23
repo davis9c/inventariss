@@ -28,8 +28,15 @@ API Key dikelola oleh **Super Admin** di aplikasi Inventaris:
 1. Login sebagai Super Admin.
 2. Buka menu **Administrasi → API Key** (`/api-keys`).
 3. Klik **+ Buat API Key**.
-4. Isi **Nama / Aplikasi** (mis. `APP Maintenance`) dan **Masa Berlaku** (wajib, harus setelah waktu sekarang), lalu klik **Buat Key**.
-5. Salin nilai key yang muncul di modal. **Nilai key hanya ditampilkan satu kali** dan tidak bisa dilihat lagi setelah modal ditutup.
+4. Isi:
+   - **Nama / Aplikasi** (mis. `APP Maintenance`),
+   - **Scope** (hak akses endpoint; minimal satu),
+   - **Rate Limit / menit** (default `60`),
+   - **Kuota Total Request** (opsional; kosongkan untuk tanpa batas),
+   - **Masa Berlaku** (wajib, harus setelah waktu sekarang).
+5. Klik **Buat Key**, lalu salin nilai key yang muncul di modal. **Nilai key hanya ditampilkan satu kali** dan tidak bisa dilihat lagi setelah modal ditutup.
+
+Nilai **Scope**, **Rate Limit**, **Kuota**, dan **Masa Berlaku** dapat diubah kapan saja lewat tombol **Edit** di halaman API Key.
 
 Contoh format key:
 
@@ -42,9 +49,18 @@ inv_live_9f2c1a7b8e4d6c0a1b2c3d4e5f60718293a4b5c6
 - Setiap request wajib menyertakan header `X-API-Key: <key>`.
 - Key memiliki **masa berlaku (`expires_at`)**. Setelah lewat waktu tersebut, key ditolak dengan HTTP `401`.
 - Key memiliki **counter pemakaian (`request_count`)** yang bertambah setiap request valid, ditampilkan di halaman **API Key**.
+- Key memiliki **scope** yang menentukan endpoint mana yang boleh diakses. Scope yang tersedia:
+
+| Scope | Keterangan | Endpoint |
+|---|---|---|
+| `assets.read` | Lihat daftar aset | `GET /api/v1/assets` |
+| `assets.condition` | Ubah kondisi aset | `PATCH /api/v1/assets/{id}/condition` |
+
+- Key memiliki **rate limit per menit** (default `60`, fixed window 60 detik). Jika terlampaui → HTTP `429` dengan header `Retry-After` berisi sisa detik sampai window berikutnya.
+- Key dapat memiliki **kuota total request** (opsional). Jika diisi, setelah jumlah request sukses mencapai kuota tersebut, request berikutnya ditolak HTTP `429` dengan pesan kuota habis. Kuota tidak reset otomatis; ubah masa berlaku key tidak mereset counter.
+- **Counter pemakaian (`request_count`)** hanya bertambah untuk request yang lolos autentikasi, scope, kuota, dan rate limit. Request yang ditolak (`401`, `403`, `429`) tidak menambah counter maupun kuota. Counter juga dipakai sebagai penghitung pemakaian kuota.
 - Key dapat **dinonaktifkan** (tanpa menghapus) atau **dihapus** kapan saja oleh Super Admin. Key nonaktif/terhapus langsung ditolak.
 - Key hanya disimpan dalam bentuk hash di database. Jika key hilang, buat key baru lalu hapus key lama.
-- Semua key memiliki akses ke seluruh endpoint di bawah ini (tidak ada scope per key).
 
 ---
 
@@ -90,14 +106,45 @@ Untuk error validasi (HTTP `422`), disertai detail per field:
 |---|---|
 | `200` | Berhasil |
 | `401` | API Key tidak dikirim / tidak valid / nonaktif / kedaluwarsa |
+| `403` | API Key tidak memiliki scope untuk endpoint yang dipanggil |
 | `404` | Barang tidak ditemukan (update kondisi) |
 | `422` | Parameter filter atau body tidak valid |
+| `429` | Rate limit per menit terlampaui (`Retry-After` tersedia) atau kuota total request habis |
 
 Contoh pesan `401`:
 - `API Key wajib dikirim melalui header X-API-Key.`
 - `API Key tidak valid.`
 - `API Key tidak aktif.`
 - `API Key sudah kedaluwarsa.`
+
+Contoh pesan `403`:
+
+```json
+{
+  "status": false,
+  "message": "API Key tidak memiliki scope untuk endpoint ini."
+}
+```
+
+Contoh pesan `429` rate limit (disertai header `Retry-After: 42`):
+
+```json
+{
+  "status": false,
+  "message": "Rate limit terlampaui. Maksimal 60 request per menit."
+}
+```
+
+Contoh pesan `429` kuota habis:
+
+```json
+{
+  "status": false,
+  "message": "Kuota request API Key sudah habis."
+}
+```
+
+Urutan pengecekan setiap request: key valid & aktif → belum kedaluwarsa → scope → kuota → rate limit.
 
 ---
 
@@ -123,6 +170,8 @@ Mengambil seluruh barang aset, mendukung filter dan pagination.
 ```http
 GET /api/v1/assets
 ```
+
+**Scope wajib:** `assets.read`
 
 ### Query Parameter
 
@@ -208,6 +257,8 @@ Mengubah **hanya** `condition_status` milik satu barang aset. Field lain (nama, 
 PATCH /api/v1/assets/{id}/condition
 ```
 
+**Scope wajib:** `assets.condition`
+
 | Path Parameter | Tipe | Keterangan |
 |---|---|---|
 | `id` | integer | `id` barang dari response daftar aset |
@@ -282,6 +333,7 @@ curl -s -X PATCH "http://localhost:8092/api/v1/assets/12/condition" \
 ## 8. Catatan Keamanan & Batasan
 
 - Jangan memanggil API langsung dari frontend/browser; key akan terlihat oleh pengguna. Panggil dari server APP Maintenance.
-- Key tidak memiliki batas kuota request (counter hanya statistik pemakaian) dan belum ada rate limit khusus.
+- Rate limit bersifat fixed window per 60 detik per key: hitungan dimulai pada request pertama di window tersebut. Di sekitar pergantian window, jumlah request efektif bisa melebihi batas hingga sekitar dua kali lipat; sesuaikan `rate_limit_per_minute` dengan pola trafik APP Maintenance.
+- Kuota total request tidak reset otomatis. Untuk "mengisi ulang" kuota, buat key baru dengan kuota baru lalu hapus key lama (atau nonaktifkan).
 - Perubahan kondisi lewat API langsung memperbarui data aset dan `updated_at`; tidak membuat catatan mutasi stok.
 - Semua waktu menggunakan zona waktu aplikasi Inventaris (UTC secara default pada konfigurasi saat ini) dan dikirim dalam format `YYYY-MM-DD HH:MM:SS`.

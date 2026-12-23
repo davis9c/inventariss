@@ -79,12 +79,17 @@ final class ApiIntegrationTest extends CIUnitTestCase
     private function createKey(string $plain, array $overrides = []): int
     {
         return (int) (new ApiKeyModel())->insert(array_merge([
-            'name'          => 'APP Maintenance',
-            'key_prefix'    => substr($plain, 0, 12),
-            'key_hash'      => ApiKeyModel::hashKey($plain),
-            'is_active'     => 1,
-            'expires_at'    => date('Y-m-d H:i:s', time() + 3600),
-            'request_count' => 0,
+            'name'                  => 'APP Maintenance',
+            'scopes'                => 'assets.read,assets.condition',
+            'key_prefix'            => substr($plain, 0, 12),
+            'key_hash'              => ApiKeyModel::hashKey($plain),
+            'is_active'             => 1,
+            'expires_at'            => date('Y-m-d H:i:s', time() + 3600),
+            'rate_limit_per_minute' => 60,
+            'request_quota'         => null,
+            'rate_window_start'     => null,
+            'rate_count'            => 0,
+            'request_count'         => 0,
         ], $overrides), true);
     }
 
@@ -231,8 +236,11 @@ final class ApiIntegrationTest extends CIUnitTestCase
         $expires = date('Y-m-d\TH:i', time() + 86400);
         $result = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->post('/api-keys/store', [
-                'name'       => 'APP Maintenance',
-                'expires_at' => $expires,
+                'name'                  => 'APP Maintenance',
+                'expires_at'            => $expires,
+                'scopes'                => ['assets.read', 'assets.condition'],
+                'rate_limit_per_minute' => 30,
+                'request_quota'         => 500,
             ]);
 
         $result->assertStatus(200);
@@ -245,6 +253,9 @@ final class ApiIntegrationTest extends CIUnitTestCase
         $this->assertSame(ApiKeyModel::hashKey($plain), $row['key_hash']);
         $this->assertNotSame($plain, $row['key_hash']);
         $this->assertSame(0, (int) $row['request_count']);
+        $this->assertSame('assets.read,assets.condition', $row['scopes']);
+        $this->assertSame(30, (int) $row['rate_limit_per_minute']);
+        $this->assertSame(500, (int) $row['request_quota']);
         $this->assertGreaterThan(time(), strtotime($row['expires_at']));
 
         // Key yang baru dibuat langsung bisa dipakai.
@@ -258,9 +269,140 @@ final class ApiIntegrationTest extends CIUnitTestCase
 
         $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->post('/api-keys/store', [
-                'name'       => 'APP Maintenance',
-                'expires_at' => date('Y-m-d\TH:i', time() - 3600),
+                'name'                  => 'APP Maintenance',
+                'expires_at'            => date('Y-m-d\TH:i', time() - 3600),
+                'scopes'                => ['assets.read'],
+                'rate_limit_per_minute' => 60,
             ])
             ->assertStatus(422);
+    }
+
+    public function testScopeRestrictsEndpointAndDeniedRequestNotCounted(): void
+    {
+        $readOnly = 'inv_live_' . bin2hex(random_bytes(8));
+        $this->createKey($readOnly, ['scopes' => 'assets.read']);
+
+        $this->withHeaders(['X-API-Key' => $readOnly])
+            ->get('/api/v1/assets')
+            ->assertStatus(200);
+
+        $denied = $this->withHeaders(['X-API-Key' => $readOnly])
+            ->withBodyFormat('json')
+            ->patch('/api/v1/assets/' . $this->assetBaikId . '/condition', [
+                'condition_status' => 'Rusak Ringan',
+            ]);
+        $denied->assertStatus(403);
+
+        $row = db_connect()->table('api_keys')
+            ->where('key_hash', ApiKeyModel::hashKey($readOnly))
+            ->get()->getRowArray();
+        $this->assertSame(1, (int) $row['request_count']);
+
+        $asset = db_connect()->table('assets')->where('id', $this->assetBaikId)->get()->getRowArray();
+        $this->assertSame('Baik', $asset['condition_status']);
+
+        $conditionOnly = 'inv_live_' . bin2hex(random_bytes(8));
+        $this->createKey($conditionOnly, ['scopes' => 'assets.condition']);
+
+        $this->withHeaders(['X-API-Key' => $conditionOnly])
+            ->get('/api/v1/assets')
+            ->assertStatus(403);
+
+        $allowed = $this->withHeaders(['X-API-Key' => $conditionOnly])
+            ->withBodyFormat('json')
+            ->patch('/api/v1/assets/' . $this->assetBaikId . '/condition', [
+                'condition_status' => 'Rusak Ringan',
+            ]);
+        $allowed->assertStatus(200);
+    }
+
+    public function testRateLimitReturns429AndResetsAfterWindow(): void
+    {
+        $plain = 'inv_live_' . bin2hex(random_bytes(8));
+        $keyId = $this->createKey($plain, ['rate_limit_per_minute' => 2]);
+
+        $this->withHeaders(['X-API-Key' => $plain])->get('/api/v1/assets')->assertStatus(200);
+        $this->withHeaders(['X-API-Key' => $plain])->get('/api/v1/assets')->assertStatus(200);
+
+        $limited = $this->withHeaders(['X-API-Key' => $plain])->get('/api/v1/assets');
+        $limited->assertStatus(429);
+        $this->assertGreaterThan(0, (int) $limited->response()->getHeaderLine('Retry-After'));
+        $this->assertStringContainsString('Rate limit', $limited->getJSON());
+
+        $row = db_connect()->table('api_keys')->where('id', $keyId)->get()->getRowArray();
+        $this->assertSame(2, (int) $row['request_count']);
+        $this->assertSame(2, (int) $row['rate_count']);
+
+        db_connect()->table('api_keys')->where('id', $keyId)->update([
+            'rate_window_start' => date('Y-m-d H:i:s', time() - 61),
+        ]);
+
+        $this->withHeaders(['X-API-Key' => $plain])->get('/api/v1/assets')->assertStatus(200);
+
+        $row = db_connect()->table('api_keys')->where('id', $keyId)->get()->getRowArray();
+        $this->assertSame(3, (int) $row['request_count']);
+        $this->assertSame(1, (int) $row['rate_count']);
+    }
+
+    public function testRequestQuotaBlocksAfterLimitWithoutCountingRejectedRequests(): void
+    {
+        $plain = 'inv_live_' . bin2hex(random_bytes(8));
+        $keyId = $this->createKey($plain, ['request_quota' => 2]);
+
+        $this->withHeaders(['X-API-Key' => $plain])->get('/api/v1/assets')->assertStatus(200);
+        $this->withHeaders(['X-API-Key' => $plain])->get('/api/v1/assets')->assertStatus(200);
+
+        $blocked = $this->withHeaders(['X-API-Key' => $plain])->get('/api/v1/assets');
+        $blocked->assertStatus(429);
+        $this->assertStringContainsString('Kuota', $blocked->getJSON());
+
+        $row = db_connect()->table('api_keys')->where('id', $keyId)->get()->getRowArray();
+        $this->assertSame(2, (int) $row['request_count']);
+    }
+
+    public function testInvalidScopesAndLimitsAreRejectedAndEditUpdatesLimits(): void
+    {
+        $this->loginAs(['Super Admin']);
+
+        $invalid = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+            ->post('/api-keys/store', [
+                'name'                  => 'APP Maintenance',
+                'expires_at'            => date('Y-m-d\TH:i', time() + 3600),
+                'rate_limit_per_minute' => 0,
+                'request_quota'         => -5,
+            ]);
+        $invalid->assertStatus(422);
+        $invalidJson = json_decode($invalid->getJSON(), true);
+        $this->assertArrayHasKey('scopes', $invalidJson['errors']);
+        $this->assertArrayHasKey('rate_limit_per_minute', $invalidJson['errors']);
+        $this->assertArrayHasKey('request_quota', $invalidJson['errors']);
+
+        $created = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+            ->post('/api-keys/store', [
+                'name'                  => 'APP Maintenance',
+                'expires_at'            => date('Y-m-d\TH:i', time() + 3600),
+                'scopes'                => ['assets.read'],
+                'rate_limit_per_minute' => 15,
+                'request_quota'         => 100,
+            ]);
+        $created->assertStatus(200);
+        $createdJson = json_decode($created->getJSON(), true);
+        $keyId = $createdJson['data']['id'];
+
+        $updated = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+            ->post('/api-keys/update/' . $keyId, [
+                'name'                  => 'APP Maintenance 2',
+                'expires_at'            => date('Y-m-d\TH:i', time() + 7200),
+                'scopes'                => ['assets.condition'],
+                'rate_limit_per_minute' => 5,
+                'request_quota'         => '',
+            ]);
+        $updated->assertStatus(200);
+
+        $row = db_connect()->table('api_keys')->where('id', $keyId)->get()->getRowArray();
+        $this->assertSame('APP Maintenance 2', $row['name']);
+        $this->assertSame('assets.condition', $row['scopes']);
+        $this->assertSame(5, (int) $row['rate_limit_per_minute']);
+        $this->assertNull($row['request_quota']);
     }
 }
