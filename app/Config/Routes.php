@@ -134,9 +134,11 @@ $routes->group(
 
         $routes->get('/', 'Asset::index');
         $routes->get('create', 'Asset::create');
+        $routes->get('export', 'Asset::export');
         $routes->post('store', 'Asset::store');
         $routes->get('edit/(:num)', 'Asset::edit/$1');
         $routes->get('(:num)', 'Asset::show/$1');
+        $routes->get('(:num)/report', 'Asset::report/$1');
         $routes->post('update/(:num)', 'Asset::update/$1');
         $routes->post('delete/(:num)', 'Asset::delete/$1');
         $routes->get('asset-out/(:num)', 'Asset::assetOut/$1');
@@ -175,6 +177,7 @@ $routes->group(
 
         $routes->get('/', 'AssetMutation::index');
         $routes->get('create', 'AssetMutation::create');
+        $routes->get('export', 'AssetMutation::export');
         $routes->post('store', 'AssetMutation::store');
         $routes->get(
             'units-by-location/(:num)',
@@ -236,6 +239,7 @@ $routes->group(
 
         $routes->get('/', 'StockItem::index');
         $routes->get('create', 'StockItem::create');
+        $routes->get('export', 'StockItem::export');
         $routes->post('store', 'StockItem::store');
         $routes->get('edit/(:num)', 'StockItem::edit/$1');
         $routes->post('update/(:num)', 'StockItem::update/$1');
@@ -277,6 +281,7 @@ $routes->group(
         $routes->post('images/(:num)/delete', 'StockItem::deleteItemImage/$1');
 
         $routes->get('(:num)', 'StockItem::show/$1');
+        $routes->get('(:num)/report', 'StockItem::report/$1');
     }
 );
 
@@ -294,6 +299,7 @@ $routes->group(
 
         $routes->get('/', 'StockOpname::index');
         $routes->get('create', 'StockOpname::create');
+        $routes->get('export', 'StockOpname::export');
         $routes->post('store', 'StockOpname::store');
         $routes->get('(:num)', 'StockOpname::show/$1');
 
@@ -311,6 +317,11 @@ $routes->group(
             '(:num)/finish',
             'StockOpname::finish/$1'
         );
+
+        $routes->post(
+            '(:num)/cancel',
+            'StockOpname::cancel/$1'
+        );
     }
 );
 
@@ -327,6 +338,7 @@ $routes->group(
     static function ($routes) {
 
         $routes->get('/', 'InventoryTransaction::index');
+        $routes->get('export', 'InventoryTransaction::export');
         $routes->get('data/(:num)', 'InventoryTransaction::data/$1');
 
         // Lampiran catatan pergerakan: dokumen (surat jalan, nota, berita
@@ -408,6 +420,9 @@ $routes->group(
         // andalkan filter route saja untuk aturan Super Admin.
         $routes->post('(:num)/roles', 'User::updateRoles/$1');
         $routes->post('(:num)/locations', 'User::updateLocations/$1');
+
+        // Buat link registrasi akun UserGate (reg-link).
+        $routes->post('reg-link', 'User::createRegistrationLink');
     }
 );
 
@@ -452,12 +467,16 @@ $routes->group(
 | Reports
 |--------------------------------------------------------------------------
 |
-| CATATAN: route ini berada di luar group, jadi TIDAK punya filter apa pun
-| — termasuk `auth`. Artinya /reports/assets bisa dibuka tanpa login dan
-| menampilkan seluruh inventaris aset. Lihat /help/roles bagian "Catatan
-| Keamanan". Belum diperbaiki karena penentuan role mana yang boleh
-| accessing-nya masih pending.
+| Wajib login. Pembatasan lokasi diterapkan di Report::assets() dan
+| Report::export() lewat has_location_restriction().
 |
 */
 
-$routes->get('reports/assets', 'Report::assets');
+$routes->group(
+    'reports',
+    ['filter' => 'auth'],
+    static function ($routes) {
+        $routes->get('assets', 'Report::assets');
+        $routes->get('assets/export', 'Report::export');
+    }
+);

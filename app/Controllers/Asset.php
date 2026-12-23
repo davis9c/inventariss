@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\AttachmentStorage;
+use App\Libraries\Exporter;
 use App\Models\AssetDocumentModel;
 use App\Models\AssetModel;
 use App\Models\CategoryModel;
@@ -54,35 +55,7 @@ class Asset extends BaseController
             return $this->respondAjax($this->datatableResponse(
                 'assets',
                 function ($b) {
-                    $b->select('
-                        assets.*,
-                        categories.name as category_name,
-                        units.name as unit_name,
-                        locations.name as location_name,
-                        (SELECT ii.id FROM item_images ii
-                          WHERE ii.item_type = \'asset\'
-                            AND ii.item_id = assets.id
-                          ORDER BY ii.id ASC LIMIT 1) AS image_id
-                    ')
-                        ->join(
-                            'categories',
-                            'categories.id = assets.category_id',
-                            'left'
-                        )
-                        ->join(
-                            'units',
-                            'units.id = assets.unit_id',
-                            'left'
-                        )
-                        ->join(
-                            'locations',
-                            'locations.id = assets.location_id',
-                            'left'
-                        );
-
-                    if (has_location_restriction()) {
-                        $b->whereIn('assets.location_id', user_location_ids());
-                    }
+                    $this->configureAssetListQuery($b);
                 },
                 [
                     'assets.asset_code',
@@ -109,39 +82,13 @@ class Asset extends BaseController
             ));
         }
 
-        $builder = $this->assetModel
-            ->select('
-                assets.*,
-                categories.name as category_name,
-                units.name as unit_name,
-                locations.name as location_name
-            ')
-            ->join(
-                'categories',
-                'categories.id = assets.category_id',
-                'left'
-            )
-            ->join(
-                'units',
-                'units.id = assets.unit_id',
-                'left'
-            )
-            ->join(
-                'locations',
-                'locations.id = assets.location_id',
-                'left'
-            );
-
-        if (has_location_restriction()) {
-            $builder->whereIn(
-                'assets.location_id',
-                user_location_ids()
-            );
-        }
+        $builder = db_connect()->table('assets');
+        $this->configureAssetListQuery($builder);
 
         $assets = $builder
             ->orderBy('assets.name', 'ASC')
-            ->findAll();
+            ->get()
+            ->getResultArray();
 
         $locationBuilder = $this->locationModel
             ->where('is_active', 1);
@@ -168,6 +115,97 @@ class Asset extends BaseController
                 ->orderBy('name', 'ASC')
                 ->findAll(),
         ]);
+    }
+
+    /**
+     * Query dasar daftar aset (kolom + join + batas lokasi). Dipakai
+     * halaman index dan export supaya isinya selalu sama.
+     */
+    private function configureAssetListQuery($builder): void
+    {
+        $builder->select('
+                assets.*,
+                categories.name as category_name,
+                units.name as unit_name,
+                locations.name as location_name,
+                (SELECT ii.id FROM item_images ii
+                  WHERE ii.item_type = \'asset\'
+                    AND ii.item_id = assets.id
+                  ORDER BY ii.id ASC LIMIT 1) AS image_id
+            ')
+            ->join('categories', 'categories.id = assets.category_id', 'left')
+            ->join('units', 'units.id = assets.unit_id', 'left')
+            ->join('locations', 'locations.id = assets.location_id', 'left');
+
+        if (has_location_restriction()) {
+            $builder->whereIn('assets.location_id', user_location_ids());
+        }
+    }
+
+    private function assetListSearchColumns(): array
+    {
+        return [
+            'assets.asset_code',
+            'assets.name',
+            'assets.brand',
+            'assets.model',
+            'assets.serial_number',
+            'categories.name',
+            'units.name',
+            'locations.name',
+        ];
+    }
+
+    private function assetListSortableColumns(): array
+    {
+        return [
+            1 => 'assets.asset_code',
+            2 => 'assets.name',
+            3 => 'categories.name',
+            4 => 'units.name',
+            5 => 'locations.name',
+            6 => 'assets.condition_status',
+            7 => 'assets.asset_status',
+            8 => 'assets.created_at',
+        ];
+    }
+
+    public function export()
+    {
+        $search = $this->exportSearch();
+        $builder = db_connect()->table('assets');
+        $this->configureAssetListQuery($builder);
+        $this->applyExportSearch($builder, $this->assetListSearchColumns(), $search);
+
+        [$column, $dir] = $this->exportOrder(
+            $this->assetListSortableColumns(),
+            'assets.created_at',
+            'DESC'
+        );
+
+        $assets = $builder->orderBy($column, $dir)->get()->getResultArray();
+
+        $rows = array_map(static fn (array $row): array => [
+            $row['asset_code'],
+            $row['name'],
+            $row['category_name'] ?? '',
+            $row['unit_name'] ?? '',
+            $row['location_name'] ?? '',
+            $row['condition_status'],
+            $row['asset_status'],
+            $row['created_at'] ?? '',
+        ], $assets);
+
+        return $this->sendTableExport('data-aset', [
+            'Kode Aset',
+            'Nama Barang',
+            'Kategori',
+            'Unit',
+            'Lokasi',
+            'Kondisi',
+            'Status',
+            'Tanggal Dibuat',
+        ], $rows);
     }
 
     public function create()
@@ -440,31 +478,42 @@ class Asset extends BaseController
             ->with('success', 'Barang berhasil dihapus.');
     }
 
-    public function show($id)
+    private function findAssetDetail($id): ?array
     {
-        $asset = $this->assetModel
+        return $this->assetModel
             ->select('
                 assets.*,
                 categories.name as category_name,
                 units.name as unit_name,
                 locations.name as location_name
             ')
-            ->join(
-                'categories',
-                'categories.id = assets.category_id',
-                'left'
-            )
-            ->join(
-                'units',
-                'units.id = assets.unit_id',
-                'left'
-            )
-            ->join(
-                'locations',
-                'locations.id = assets.location_id',
-                'left'
-            )
+            ->join('categories', 'categories.id = assets.category_id', 'left')
+            ->join('units', 'units.id = assets.unit_id', 'left')
+            ->join('locations', 'locations.id = assets.location_id', 'left')
             ->find($id);
+    }
+
+    private function assetMovements($id): array
+    {
+        return $this->transactionModel
+            ->select('
+                inventory_transactions.*,
+                fl.name as from_location_name,
+                tl.name as to_location_name,
+                users.name as created_by_name
+            ')
+            ->join('locations fl', 'fl.id = inventory_transactions.from_location_id', 'left')
+            ->join('locations tl', 'tl.id = inventory_transactions.to_location_id', 'left')
+            ->join('users', 'users.id = inventory_transactions.created_by', 'left')
+            ->where('inventory_transactions.asset_id', $id)
+            ->orderBy('inventory_transactions.transaction_date', 'DESC')
+            ->orderBy('inventory_transactions.id', 'DESC')
+            ->findAll();
+    }
+
+    public function show($id)
+    {
+        $asset = $this->findAssetDetail($id);
 
         if (!$asset) {
             if ($this->request->getGet('format') === 'json') {
@@ -501,32 +550,7 @@ class Asset extends BaseController
         /*
          * Riwayat pergerakan aset (satu sumber histori)
          */
-        $movements = $this->transactionModel
-            ->select('
-                inventory_transactions.*,
-                fl.name as from_location_name,
-                tl.name as to_location_name,
-                users.name as created_by_name
-            ')
-            ->join(
-                'locations fl',
-                'fl.id = inventory_transactions.from_location_id',
-                'left'
-            )
-            ->join(
-                'locations tl',
-                'tl.id = inventory_transactions.to_location_id',
-                'left'
-            )
-            ->join(
-                'users',
-                'users.id = inventory_transactions.created_by',
-                'left'
-            )
-            ->where('inventory_transactions.asset_id', $id)
-            ->orderBy('inventory_transactions.transaction_date', 'DESC')
-            ->orderBy('inventory_transactions.id', 'DESC')
-            ->findAll();
+        $movements = $this->assetMovements($id);
 
         /*
          * Riwayat stock opname
@@ -582,6 +606,87 @@ class Asset extends BaseController
                 ->orderBy('name', 'ASC')
                 ->findAll(),
         ]);
+    }
+
+    /**
+     * Report PDF satu barang untuk keperluan laporan.
+     */
+    public function report($id)
+    {
+        $asset = $this->findAssetDetail($id);
+
+        if (! $asset) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        if (! can_access_location($asset['location_id'])) {
+            return redirect()
+                ->to('/assets')
+                ->with('error', 'Anda tidak memiliki akses ke lokasi barang tersebut.');
+        }
+
+        $movements = $this->assetMovements($id);
+        $documents = $this->assetDocumentModel->forAsset((int) $id);
+        $images = (new ItemImageModel())->forItem(ItemImageModel::TYPE_ASSET, (int) $id);
+
+        $details = [
+            'Kode Barang'      => $asset['asset_code'],
+            'Nama Barang'      => $asset['name'],
+            'Kategori'         => $asset['category_name'] ?: '-',
+            'Unit'             => $asset['unit_name'] ?: '-',
+            'Merk'             => $asset['brand'] ?: '-',
+            'Model'            => $asset['model'] ?: '-',
+            'Serial Number'    => $asset['serial_number'] ?: '-',
+            'Lokasi'           => $asset['location_name'] ?: '-',
+            'Tahun Perolehan'  => $asset['acquisition_year'] ?: '-',
+            'Harga Perolehan'  => 'Rp ' . number_format((float) ($asset['acquisition_price'] ?? 0), 0, ',', '.'),
+            'Kondisi'          => $asset['condition_status'],
+            'Status'           => $asset['asset_status'],
+            'Deskripsi'        => $asset['description'] ?: '-',
+        ];
+
+        $sections = [];
+
+        if ($documents !== []) {
+            $sections[] = [
+                'title'   => 'Dokumen',
+                'columns' => ['Judul', 'Nama Berkas', 'Tanggal Unggah'],
+                'rows'    => array_map(static fn (array $doc): array => [
+                    $doc['title'],
+                    $doc['original_name'],
+                    $doc['created_at'] ?? '-',
+                ], $documents),
+            ];
+        }
+
+        $sections[] = [
+            'title'   => 'Riwayat Pergerakan',
+            'columns' => ['Tanggal', 'Jenis', 'Dari Lokasi', 'Ke Lokasi', 'Keterangan', 'User'],
+            'rows'    => array_map(static fn (array $trx): array => [
+                $trx['transaction_date'],
+                $trx['transaction_type'],
+                $trx['from_location_name'] ?: '-',
+                $trx['to_location_name'] ?: '-',
+                $trx['reason'] ?: ($trx['notes'] ?: '-'),
+                $trx['created_by_name'] ?: '-',
+            ], $movements),
+        ];
+
+        $exporter = new Exporter();
+
+        $html = view('reports/pdf/item', [
+            'title'       => 'Report Barang / Aset',
+            'itemLabel'   => 'Barang / Aset',
+            'details'     => $details,
+            'image'       => $exporter->imageDataUri($images[0] ?? null),
+            'sections'    => $sections,
+            'generatedAt' => date('d-m-Y H:i'),
+        ]);
+
+        return $exporter->pdf(
+            'report-aset-' . $asset['asset_code'] . '-' . date('Ymd'),
+            $html
+        );
     }
 
     public function assetOut($id)

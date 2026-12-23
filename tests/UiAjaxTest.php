@@ -856,23 +856,32 @@ final class UiAjaxTest extends CIUnitTestCase
 
     public function testStockOpnameCheckAndFinishAjaxFlow(): void
     {
+        $db = db_connect();
+
+        // --- Stok opname BARANG STOK saja (opname_type=Stok) ---
         $result = $this->post('/stock-opnames/store', [
             'opname_date' => date('Y-m-d'),
             'location_id' => $this->ids['locations'][0],
+            'opname_type' => 'Stok',
         ]);
         $this->assertStatus($result, 302);
 
-        $db = db_connect();
-        $opname = $db->table('stock_opnames')
+        $stockOpname = $db->table('stock_opnames')
             ->where('location_id', $this->ids['locations'][0])
+            ->where('opname_type', 'Stok')
             ->orderBy('id', 'DESC')
             ->get()
             ->getRowArray();
-        $this->assertNotNull($opname);
-        $this->ids['opnames'][] = $opname['id'];
+        $this->assertNotNull($stockOpname);
+        $this->ids['opnames'][] = $stockOpname['id'];
+
+        // Tipe Stok tidak membawa baris aset.
+        $this->assertNull(
+            $db->table('stock_opname_details')->where('stock_opname_id', $stockOpname['id'])->get()->getRowArray()
+        );
 
         $stockDetail = $db->table('stock_opname_stock_details')
-            ->where('stock_opname_id', $opname['id'])
+            ->where('stock_opname_id', $stockOpname['id'])
             ->get()
             ->getRowArray();
         $this->assertNotNull($stockDetail);
@@ -890,9 +899,54 @@ final class UiAjaxTest extends CIUnitTestCase
         $this->assertSame(7, (int) $json['data']['physical_qty']);
         $this->assertSame(2, (int) $json['data']['diff']);
 
+        // Selesaikan opname via AJAX
+        $result = $this->withHeaders($this->ajaxHeaders())
+            ->post('/stock-opnames/' . $stockOpname['id'] . '/finish');
+
+        $json = $this->json($result);
+        $this->assertTrue($json['success']);
+        $this->assertSame('Selesai', $json['data']['status']);
+
+        // Detail tidak boleh diubah setelah selesai
+        $result = $this->withHeaders($this->ajaxHeaders())
+            ->post('/stock-opnames/stock-detail/' . $stockDetail['id'] . '/update', [
+                'physical_qty' => 8,
+            ]);
+
+        $this->assertStatus($result, 409);
+        $json = json_decode($result->getJSON(), true);
+        $this->assertFalse($json['success']);
+
+        // --- Stok opname BARANG ASET saja (opname_type=Aset) ---
+        $result = $this->withHeaders([])->post('/stock-opnames/store', [
+            'opname_date' => date('Y-m-d'),
+            'location_id' => $this->ids['locations'][0],
+            'opname_type' => 'Aset',
+        ]);
+        $this->assertStatus($result, 302);
+
+        $assetOpname = $db->table('stock_opnames')
+            ->where('location_id', $this->ids['locations'][0])
+            ->where('opname_type', 'Aset')
+            ->orderBy('id', 'DESC')
+            ->get()
+            ->getRowArray();
+        $this->assertNotNull($assetOpname);
+        $this->ids['opnames'][] = $assetOpname['id'];
+
+        // Tipe Aset tidak membawa baris barang stok.
+        $this->assertNull(
+            $db->table('stock_opname_stock_details')->where('stock_opname_id', $assetOpname['id'])->get()->getRowArray()
+        );
+
+        // Jumlah aset sama persis dengan aset dalam lokasi (tidak disaring status/tanggal).
+        $assetCount = $db->table('assets')->where('location_id', $this->ids['locations'][0])->countAllResults();
+        $detailCount = $db->table('stock_opname_details')->where('stock_opname_id', $assetOpname['id'])->countAllResults();
+        $this->assertSame($assetCount, $detailCount);
+
         // Periksa aset via AJAX
         $assetDetail = $db->table('stock_opname_details')
-            ->where('stock_opname_id', $opname['id'])
+            ->where('stock_opname_id', $assetOpname['id'])
             ->where('asset_id', $this->ids['assets'][0])
             ->get()
             ->getRowArray();
@@ -909,25 +963,136 @@ final class UiAjaxTest extends CIUnitTestCase
         $this->assertTrue($json['success']);
         $this->assertTrue((bool) $json['data']['is_found']);
 
-        // Selesaikan opname via AJAX
+        // Selesaikan stok opname barang aset via AJAX
         $result = $this->withHeaders($this->ajaxHeaders())
-            ->post('/stock-opnames/' . $opname['id'] . '/finish');
+            ->post('/stock-opnames/' . $assetOpname['id'] . '/finish');
 
         $json = $this->json($result);
         $this->assertTrue($json['success']);
         $this->assertSame('Selesai', $json['data']['status']);
 
-        // Detail tidak boleh diubah setelah selesai
+        // Detail aset tidak boleh diubah setelah selesai
         $result = $this->withHeaders($this->ajaxHeaders())
-            ->post('/stock-opnames/stock-detail/' . $stockDetail['id'] . '/update', [
-                'physical_qty' => 8,
+            ->post('/stock-opnames/detail/' . $assetDetail['id'] . '/update', [
+                'is_found'         => '0',
+                'condition_status' => 'Baik',
             ]);
 
         $this->assertStatus($result, 409);
+    }
 
-        $json = json_decode($result->getJSON(), true);
-        $this->assertFalse($json['success']);
-        $this->assertStringContainsString('sudah diselesaikan', $json['message']);
+
+    public function testStokOpnameFinishUpdatesStock(): void
+    {
+        $db = db_connect();
+        $itemId = $this->ids['stock_items'][0];
+
+        // system 5, fisik 2 -> stok final 2 + Penyesuaian Turun 3
+        $result = $this->withHeaders([])->post('/stock-opnames/store', [
+            'opname_date' => date('Y-m-d'),
+            'location_id' => $this->ids['locations'][0],
+            'opname_type' => 'Stok',
+        ]);
+        $this->assertStatus($result, 302);
+
+        $opname = $db->table('stock_opnames')->orderBy('id', 'DESC')->get()->getRowArray();
+        $this->ids['opnames'][] = $opname['id'];
+        $detail = $db->table('stock_opname_stock_details')
+            ->where('stock_opname_id', $opname['id'])->where('stock_item_id', $itemId)
+            ->get()->getRowArray();
+        $this->assertNotNull($detail);
+
+        $this->withHeaders($this->ajaxHeaders())
+            ->post('/stock-opnames/stock-detail/' . $detail['id'] . '/update', ['physical_qty' => 2]);
+
+        $this->withHeaders($this->ajaxHeaders())->post('/stock-opnames/' . $opname['id'] . '/finish');
+
+        $qty = $db->table('stock_items')->where('id', $itemId)->get()->getRowArray()['quantity'];
+        $this->assertSame(2, (int) $qty);
+
+        $trx = $db->table('inventory_transactions')
+            ->where('stock_item_id', $itemId)->where('reference_type', 'stock_opname')
+            ->where('reference_id', $opname['id'])->get()->getRowArray();
+        $this->assertNotNull($trx);
+        $this->assertSame('Penyesuaian Turun', $trx['transaction_type']);
+        $this->assertSame(3, (int) $trx['quantity']);
+    }
+
+    public function testAssetOpnameFinishUpdatesAsset(): void
+    {
+        $db = db_connect();
+        $assetId = $this->ids['assets'][0];
+
+        $result = $this->withHeaders([])->post('/stock-opnames/store', [
+            'opname_date' => date('Y-m-d'),
+            'location_id' => $this->ids['locations'][0],
+            'opname_type' => 'Aset',
+        ]);
+        $this->assertStatus($result, 302);
+
+        $opname = $db->table('stock_opnames')->orderBy('id', 'DESC')->get()->getRowArray();
+        $this->ids['opnames'][] = $opname['id'];
+        $detail = $db->table('stock_opname_details')
+            ->where('stock_opname_id', $opname['id'])->where('asset_id', $assetId)
+            ->get()->getRowArray();
+        $this->assertNotNull($detail);
+
+        // kondisi lapangan + tidak ditemukan
+        $this->withHeaders($this->ajaxHeaders())->post('/stock-opnames/detail/' . $detail['id'] . '/update', [
+            'is_found' => '0', 'condition_status' => 'Rusak Berat',
+        ]);
+        $this->withHeaders($this->ajaxHeaders())->post('/stock-opnames/' . $opname['id'] . '/finish');
+
+        $asset = $db->table('assets')->where('id', $assetId)->get()->getRowArray();
+        $this->assertSame('Rusak Berat', $asset['condition_status']);
+        $this->assertSame('Tidak Digunakan', $asset['asset_status']);
+    }
+
+    public function testStockOpnameCancelAjaxFlow(): void
+    {
+        $result = $this->post('/stock-opnames/store', [
+            'opname_date' => date('Y-m-d'),
+            'location_id' => $this->ids['locations'][0],
+            'opname_type' => 'Aset',
+        ]);
+        $this->assertStatus($result, 302);
+
+        $db = db_connect();
+        $opname = $db->table('stock_opnames')->orderBy('id', 'DESC')->get()->getRowArray();
+        $this->assertNotNull($opname);
+        $this->ids['opnames'][] = $opname['id'];
+
+        // Batalkan via AJAX
+        $result = $this->withHeaders($this->ajaxHeaders())
+            ->post('/stock-opnames/' . $opname['id'] . '/cancel');
+
+        $json = $this->json($result);
+        $this->assertTrue($json['success']);
+        $this->assertSame('Dibatalkan', $json['data']['status']);
+
+        $row = $db->table('stock_opnames')->where('id', $opname['id'])->get()->getRowArray();
+        $this->assertSame('Dibatalkan', $row['status']);
+
+        // Tidak bisa diselesaikan setelah dibatalkan
+        $result = $this->withHeaders($this->ajaxHeaders())
+            ->post('/stock-opnames/' . $opname['id'] . '/finish');
+        $this->assertStatus($result, 409);
+
+        // Detail tidak bisa diubah setelah dibatalkan
+        $detail = $db->table('stock_opname_details')->where('stock_opname_id', $opname['id'])->get()->getRowArray();
+        if ($detail) {
+            $result = $this->withHeaders($this->ajaxHeaders())
+                ->post('/stock-opnames/detail/' . $detail['id'] . '/update', [
+                    'is_found'         => '1',
+                    'condition_status' => 'Baik',
+                ]);
+            $this->assertStatus($result, 409);
+        }
+
+        // Tidak bisa dibatalkan dua kali
+        $result = $this->withHeaders($this->ajaxHeaders())
+            ->post('/stock-opnames/' . $opname['id'] . '/cancel');
+        $this->assertStatus($result, 409);
     }
 
     /* =========================================================

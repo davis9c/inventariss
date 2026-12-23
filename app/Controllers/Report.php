@@ -19,10 +19,19 @@ class Report extends BaseController
         $this->locationModel = new LocationModel();
     }
 
-    public function assets()
+    private function reportFilters(): array
     {
-        $builder = $this->assetModel
-            ->select('
+        return [
+            'location_id'      => $this->request->getGet('location_id'),
+            'category_id'      => $this->request->getGet('category_id'),
+            'condition_status' => $this->request->getGet('condition_status'),
+            'asset_status'     => $this->request->getGet('asset_status'),
+        ];
+    }
+
+    private function configureReportQuery($builder, array $filters): void
+    {
+        $builder->select('
                 assets.*,
                 categories.name as category_name,
                 units.name as unit_name,
@@ -30,83 +39,42 @@ class Report extends BaseController
                 locations.building,
                 locations.room
             ')
-            ->join(
-                'categories',
-                'categories.id = assets.category_id',
-                'left'
-            )
-            ->join(
-                'units',
-                'units.id = assets.unit_id',
-                'left'
-            )
-            ->join(
-                'locations',
-                'locations.id = assets.location_id',
-                'left'
-            );
+            ->join('categories', 'categories.id = assets.category_id', 'left')
+            ->join('units', 'units.id = assets.unit_id', 'left')
+            ->join('locations', 'locations.id = assets.location_id', 'left');
 
-        /*
-         * Hak akses lokasi
-         */
         if (has_location_restriction()) {
-            $builder->whereIn(
-                'assets.location_id',
-                user_location_ids()
-            );
+            $builder->whereIn('assets.location_id', user_location_ids());
         }
 
-        /*
-         * Filter lokasi
-         */
-        $locationId = $this->request->getGet('location_id');
-
-        if ($locationId) {
-            $builder->where(
-                'assets.location_id',
-                $locationId
-            );
+        if ($filters['location_id']) {
+            $builder->where('assets.location_id', $filters['location_id']);
         }
 
-        /*
-         * Filter kategori
-         */
-        $categoryId = $this->request->getGet('category_id');
-
-        if ($categoryId) {
-            $builder->where(
-                'assets.category_id',
-                $categoryId
-            );
+        if ($filters['category_id']) {
+            $builder->where('assets.category_id', $filters['category_id']);
         }
 
-        /*
-         * Filter kondisi
-         */
-        $condition = $this->request->getGet('condition_status');
-
-        if ($condition) {
-            $builder->where(
-                'assets.condition_status',
-                $condition
-            );
+        if ($filters['condition_status']) {
+            $builder->where('assets.condition_status', $filters['condition_status']);
         }
 
-        /*
-         * Filter status aset
-         */
-        $assetStatus = $this->request->getGet('asset_status');
-
-        if ($assetStatus) {
-            $builder->where(
-                'assets.asset_status',
-                $assetStatus
-            );
+        if ($filters['asset_status']) {
+            $builder->where('assets.asset_status', $filters['asset_status']);
         }
+    }
+
+    public function assets()
+    {
+        $filters = $this->reportFilters();
+
+        $builder = db_connect()->table('assets');
+        $this->configureReportQuery($builder, $filters);
 
         $assets = $builder
             ->orderBy('assets.name', 'ASC')
-            ->findAll();
+            ->get()
+            ->getResultArray();
 
         /*
          * Lokasi untuk filter
@@ -116,10 +84,7 @@ class Report extends BaseController
             ->orderBy('name', 'ASC');
 
         if (has_location_restriction()) {
-            $locationBuilder->whereIn(
-                'id',
-                user_location_ids()
-            );
+            $locationBuilder->whereIn('id', user_location_ids());
         }
 
         return view('reports/assets', [
@@ -130,13 +95,67 @@ class Report extends BaseController
                 ->where('is_active', 1)
                 ->orderBy('name', 'ASC')
                 ->findAll(),
-
-            'filters' => [
-                'location_id'      => $locationId,
-                'category_id'      => $categoryId,
-                'condition_status' => $condition,
-                'asset_status'     => $assetStatus,
-            ],
+            'filters'    => $filters,
         ]);
+    }
+
+    public function export()
+    {
+        $filters = $this->reportFilters();
+        $search = $this->exportSearch();
+
+        $builder = db_connect()->table('assets');
+        $this->configureReportQuery($builder, $filters);
+        $this->applyExportSearch($builder, [
+            'assets.asset_code',
+            'assets.name',
+            'assets.serial_number',
+            'categories.name',
+            'units.name',
+            'locations.name',
+        ], $search);
+
+        [$column, $dir] = $this->exportOrder([
+            0 => 'assets.asset_code',
+            1 => 'assets.name',
+            2 => 'categories.name',
+            3 => 'units.name',
+            4 => 'locations.name',
+            5 => 'assets.condition_status',
+            6 => 'assets.asset_status',
+            7 => 'assets.created_at',
+        ], 'assets.asset_code', 'ASC');
+
+        $assets = $builder->orderBy($column, $dir)->get()->getResultArray();
+
+        $rows = array_map(static function (array $row): array {
+            $location = implode(' - ', array_filter([
+                $row['location_name'] ?? '',
+                $row['building'] ?? '',
+                $row['room'] ?? '',
+            ]));
+
+            return [
+                $row['asset_code'],
+                $row['name'],
+                $row['category_name'] ?? '',
+                $row['unit_name'] ?? '',
+                $location,
+                $row['condition_status'],
+                $row['asset_status'],
+                $row['created_at'] ?? '',
+            ];
+        }, $assets);
+
+        return $this->sendTableExport('laporan-inventaris', [
+            'Kode Aset',
+            'Nama Barang',
+            'Kategori',
+            'Unit',
+            'Lokasi',
+            'Kondisi',
+            'Status',
+            'Tanggal Dibuat',
+        ], $rows);
     }
 }

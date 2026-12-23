@@ -106,126 +106,27 @@ class InventoryTransaction extends BaseController
         return $kind === self::KIND_DOCUMENT ? 'dokumen' : 'gambar';
     }
 
-    public function index()
+    private function transactionFilters(): array
     {
-        /*
-         * Filter pencarian
-         */
-        $dateFrom = $this->request->getGet('date_from');
-        $dateTo   = $this->request->getGet('date_to');
-        $types    = $this->request->getGet('transaction_type');
-        $types    = $types ? (is_array($types) ? $types : [$types]) : [];
-        $itemType = $this->request->getGet('item_type');
-        $locationId = $this->request->getGet('location_id');
+        $types = $this->request->getGet('transaction_type');
+        $types = $types ? (is_array($types) ? $types : [$types]) : [];
 
-        if ($this->request->getGet('format') === 'json') {
-            return $this->respondAjax($this->datatableResponse(
-                'inventory_transactions',
-                function ($b) use ($dateFrom, $dateTo, $types, $itemType, $locationId) {
-                    $b->select('
-                        inventory_transactions.*,
-                        assets.asset_code,
-                        assets.name as asset_name,
-                        stock_items.item_code,
-                        stock_items.name as item_name,
-                        stock_items.satuan,
-                        fl.name as from_location_name,
-                        tl.name as to_location_name,
-                        users.name as created_by_name
-                    ')
-                        ->join(
-                            'assets',
-                            'assets.id = inventory_transactions.asset_id',
-                            'left'
-                        )
-                        ->join(
-                            'stock_items',
-                            'stock_items.id = inventory_transactions.stock_item_id',
-                            'left'
-                        )
-                        ->join(
-                            'locations fl',
-                            'fl.id = inventory_transactions.from_location_id',
-                            'left'
-                        )
-                        ->join(
-                            'locations tl',
-                            'tl.id = inventory_transactions.to_location_id',
-                            'left'
-                        )
-                        ->join(
-                            'users',
-                            'users.id = inventory_transactions.created_by',
-                            'left'
-                        );
+        return [
+            'date_from'        => $this->request->getGet('date_from'),
+            'date_to'          => $this->request->getGet('date_to'),
+            'transaction_type' => $types,
+            'item_type'        => $this->request->getGet('item_type'),
+            'location_id'      => $this->request->getGet('location_id'),
+        ];
+    }
 
-                    if (has_location_restriction()) {
-                        $locationIds = user_location_ids();
-
-                        $b->groupStart()
-                            ->whereIn(
-                                'inventory_transactions.from_location_id',
-                                $locationIds
-                            )
-                            ->orWhereIn(
-                                'inventory_transactions.to_location_id',
-                                $locationIds
-                            )
-                            ->groupEnd();
-                    }
-
-                    if ($dateFrom) {
-                        $b->where('inventory_transactions.transaction_date >=', $dateFrom);
-                    }
-
-                    if ($dateTo) {
-                        $b->where('inventory_transactions.transaction_date <=', $dateTo);
-                    }
-
-                    if ($types) {
-                        $b->whereIn('inventory_transactions.transaction_type', $types);
-                    }
-
-                    if ($itemType) {
-                        $b->where('inventory_transactions.item_type', $itemType);
-                    }
-
-                    if ($locationId) {
-                        $b->groupStart()
-                            ->where('inventory_transactions.from_location_id', $locationId)
-                            ->orWhere('inventory_transactions.to_location_id', $locationId)
-                            ->groupEnd();
-                    }
-                },
-                [
-                    'inventory_transactions.transaction_code',
-                    'assets.asset_code',
-                    'assets.name',
-                    'stock_items.item_code',
-                    'stock_items.name',
-                    'fl.name',
-                    'tl.name',
-                    'users.name',
-                    'inventory_transactions.notes',
-                    'inventory_transactions.reason',
-                ],
-                [
-                    0 => 'inventory_transactions.transaction_date',
-                    1 => 'inventory_transactions.transaction_code',
-                    2 => 'inventory_transactions.transaction_type',
-                    3 => 'inventory_transactions.item_type',
-                    5 => 'inventory_transactions.quantity',
-                    6 => 'fl.name',
-                    7 => 'tl.name',
-                    8 => 'users.name',
-                ],
-                'inventory_transactions.transaction_date',
-                'DESC'
-            ));
-        }
-
-        $builder = $this->transactionModel
-            ->select('
+    /**
+     * Query dasar stock movement: kolom, join, batas lokasi, dan filter.
+     * Dipakai index (JSON + halaman) dan export.
+     */
+    private function configureTransactionListQuery($builder, array $filters): void
+    {
+        $builder->select('
                 inventory_transactions.*,
                 assets.asset_code,
                 assets.name as asset_name,
@@ -236,77 +137,100 @@ class InventoryTransaction extends BaseController
                 tl.name as to_location_name,
                 users.name as created_by_name
             ')
-            ->join(
-                'assets',
-                'assets.id = inventory_transactions.asset_id',
-                'left'
-            )
-            ->join(
-                'stock_items',
-                'stock_items.id = inventory_transactions.stock_item_id',
-                'left'
-            )
-            ->join(
-                'locations fl',
-                'fl.id = inventory_transactions.from_location_id',
-                'left'
-            )
-            ->join(
-                'locations tl',
-                'tl.id = inventory_transactions.to_location_id',
-                'left'
-            )
-            ->join(
-                'users',
-                'users.id = inventory_transactions.created_by',
-                'left'
-            );
+            ->join('assets', 'assets.id = inventory_transactions.asset_id', 'left')
+            ->join('stock_items', 'stock_items.id = inventory_transactions.stock_item_id', 'left')
+            ->join('locations fl', 'fl.id = inventory_transactions.from_location_id', 'left')
+            ->join('locations tl', 'tl.id = inventory_transactions.to_location_id', 'left')
+            ->join('users', 'users.id = inventory_transactions.created_by', 'left');
 
-        /*
-         * Filter hak akses lokasi
-         */
         if (has_location_restriction()) {
             $locationIds = user_location_ids();
 
             $builder->groupStart()
-                ->whereIn(
-                    'inventory_transactions.from_location_id',
-                    $locationIds
-                )
-                ->orWhereIn(
-                    'inventory_transactions.to_location_id',
-                    $locationIds
-                )
+                ->whereIn('inventory_transactions.from_location_id', $locationIds)
+                ->orWhereIn('inventory_transactions.to_location_id', $locationIds)
                 ->groupEnd();
         }
 
-        if ($dateFrom) {
-            $builder->where('inventory_transactions.transaction_date >=', $dateFrom);
+        if ($filters['date_from']) {
+            $builder->where('inventory_transactions.transaction_date >=', $filters['date_from']);
         }
 
-        if ($dateTo) {
-            $builder->where('inventory_transactions.transaction_date <=', $dateTo);
+        if ($filters['date_to']) {
+            $builder->where('inventory_transactions.transaction_date <=', $filters['date_to']);
         }
 
-        if ($types) {
-            $builder->whereIn('inventory_transactions.transaction_type', $types);
+        if ($filters['transaction_type']) {
+            $builder->whereIn('inventory_transactions.transaction_type', $filters['transaction_type']);
         }
 
-        if ($itemType) {
-            $builder->where('inventory_transactions.item_type', $itemType);
+        if ($filters['item_type']) {
+            $builder->where('inventory_transactions.item_type', $filters['item_type']);
         }
 
-        if ($locationId) {
+        if ($filters['location_id']) {
             $builder->groupStart()
-                ->where('inventory_transactions.from_location_id', $locationId)
-                ->orWhere('inventory_transactions.to_location_id', $locationId)
+                ->where('inventory_transactions.from_location_id', $filters['location_id'])
+                ->orWhere('inventory_transactions.to_location_id', $filters['location_id'])
                 ->groupEnd();
         }
+    }
+
+    private function transactionListSearchColumns(): array
+    {
+        return [
+            'inventory_transactions.transaction_code',
+            'assets.asset_code',
+            'assets.name',
+            'stock_items.item_code',
+            'stock_items.name',
+            'fl.name',
+            'tl.name',
+            'users.name',
+            'inventory_transactions.notes',
+            'inventory_transactions.reason',
+        ];
+    }
+
+    private function transactionListSortableColumns(): array
+    {
+        return [
+            0 => 'inventory_transactions.transaction_date',
+            1 => 'inventory_transactions.transaction_code',
+            2 => 'inventory_transactions.transaction_type',
+            3 => 'inventory_transactions.item_type',
+            5 => 'inventory_transactions.quantity',
+            6 => 'fl.name',
+            7 => 'tl.name',
+            8 => 'users.name',
+        ];
+    }
+
+    public function index()
+    {
+        $filters = $this->transactionFilters();
+
+        if ($this->request->getGet('format') === 'json') {
+            return $this->respondAjax($this->datatableResponse(
+                'inventory_transactions',
+                function ($b) use ($filters) {
+                    $this->configureTransactionListQuery($b, $filters);
+                },
+                $this->transactionListSearchColumns(),
+                $this->transactionListSortableColumns(),
+                'inventory_transactions.transaction_date',
+                'DESC'
+            ));
+        }
+
+        $builder = db_connect()->table('inventory_transactions');
+        $this->configureTransactionListQuery($builder, $filters);
 
         $transactions = $builder
             ->orderBy('inventory_transactions.transaction_date', 'DESC')
             ->orderBy('inventory_transactions.id', 'DESC')
-            ->findAll();
+            ->get()
+            ->getResultArray();
 
         return view('stock_movements/index', [
             'title'        => 'Stock Movement',
@@ -315,14 +239,60 @@ class InventoryTransaction extends BaseController
                 ->where('is_active', 1)
                 ->orderBy('name', 'ASC')
                 ->findAll(),
-            'filters' => [
-                'date_from'        => $dateFrom,
-                'date_to'          => $dateTo,
-                'transaction_type' => $types,
-                'item_type'        => $itemType,
-                'location_id'      => $locationId,
-            ],
+            'filters'      => $filters,
         ]);
+    }
+
+    public function export()
+    {
+        $filters = $this->transactionFilters();
+        $search = $this->exportSearch();
+
+        $builder = db_connect()->table('inventory_transactions');
+        $this->configureTransactionListQuery($builder, $filters);
+        $this->applyExportSearch($builder, $this->transactionListSearchColumns(), $search);
+
+        [$column, $dir] = $this->exportOrder(
+            $this->transactionListSortableColumns(),
+            'inventory_transactions.transaction_date',
+            'DESC'
+        );
+
+        $transactions = $builder->orderBy($column, $dir)->get()->getResultArray();
+
+        $rows = array_map(static function (array $row): array {
+            $isAsset = ($row['item_type'] ?? '') === 'Aset';
+
+            return [
+                $row['transaction_date'],
+                $row['transaction_code'],
+                $row['transaction_type'],
+                $row['item_type'],
+                $isAsset ? ($row['asset_code'] ?? '') : ($row['item_code'] ?? ''),
+                $isAsset ? ($row['asset_name'] ?? '') : ($row['item_name'] ?? ''),
+                (int) $row['quantity'],
+                $isAsset ? '' : ($row['satuan'] ?? ''),
+                $row['from_location_name'] ?? '',
+                $row['to_location_name'] ?? '',
+                $row['created_by_name'] ?? '',
+                $row['reason'] ?: ($row['notes'] ?: ''),
+            ];
+        }, $transactions);
+
+        return $this->sendTableExport('data-stock-movement', [
+            'Tanggal',
+            'Kode Transaksi',
+            'Jenis',
+            'Jenis Barang',
+            'Kode Barang',
+            'Nama Barang',
+            'Qty',
+            'Satuan',
+            'Lokasi Asal',
+            'Lokasi Tujuan',
+            'User',
+            'Keterangan',
+        ], $rows);
     }
 
     /**

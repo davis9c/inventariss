@@ -17,6 +17,7 @@
         <div class="card-body">
 
             <form method="get"
+                id="reportFilterForm"
                 action="<?= base_url('reports/assets') ?>">
 
                 <div class="row">
@@ -29,6 +30,7 @@
                         </label>
 
                         <select name="location_id"
+                            data-filter
                             class="form-select">
 
                             <option value="">
@@ -61,6 +63,7 @@
                         </label>
 
                         <select name="category_id"
+                            data-filter
                             class="form-select">
 
                             <option value="">
@@ -93,6 +96,7 @@
                         </label>
 
                         <select name="condition_status"
+                            data-filter
                             class="form-select">
 
                             <option value="">
@@ -133,6 +137,7 @@
                         </label>
 
                         <select name="asset_status"
+                            data-filter
                             class="form-select">
 
                             <option value="">
@@ -175,6 +180,16 @@
                         Reset
 
                     </a>
+
+                    <div class="dropdown d-inline-block">
+                        <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                            Export
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><button type="button" class="dropdown-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
+                            <li><button type="button" class="dropdown-item" data-export-format="csv">CSV (.csv)</button></li>
+                        </ul>
+                    </div>
 
                 </div>
 
@@ -237,7 +252,7 @@
 (function() {
     var data = <?= json_encode($assets) ?>;
 
-    new DataTable('#tabel-report-assets', {
+    var reportTable = new DataTable('#tabel-report-assets', {
         data: data,
         columns: [
             {
@@ -312,6 +327,10 @@
             emptyTable: 'Tidak ada data',
             paginate: { first: 'Awal', last: 'Akhir', next: 'Berikut', previous: 'Sebelum' }
         }
+    });
+
+    Inventaris.bindExport(reportTable, Inventaris.baseUrl + 'reports/assets/export', function () {
+        return Inventaris.filterParams('reportFilterForm');
     });
 })();
 </script>

@@ -19,6 +19,11 @@
                 Kembali
             </a>
 
+            <a href="<?= base_url('stock-items/' . $item['id'] . '/report') ?>"
+                class="btn btn-outline-danger">
+                Report
+            </a>
+
             <button type="button"
                     class="btn btn-warning"
                     data-bs-toggle="modal"

@@ -121,13 +121,6 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
                         <canvas id="<?= esc($documentFormId) ?>KameraCanvas" class="d-none"></canvas>
                     </div>
 
-                    <!-- Fallback untuk perangkat/browser yang tidak mendukung getUserMedia -->
-                    <input type="file"
-                           id="<?= esc($documentFormId) ?>KameraInput"
-                           accept="image/*"
-                           capture="environment"
-                           class="d-none">
-
                     <div id="<?= esc($documentFormId) ?>Preview" class="mb-2"></div>
                     <div id="<?= esc($documentFormId) ?>Error" class="alert alert-danger d-none" role="alert"></div>
 
@@ -163,7 +156,6 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
     var cameraCanvas  = document.getElementById(FORM + 'KameraCanvas');
     var cameraCapture = document.getElementById(FORM + 'KameraCapture');
     var cameraClose   = document.getElementById(FORM + 'KameraClose');
-    var cameraFallback = document.getElementById(FORM + 'KameraInput');
 
     var cameraStream = null;
     var pendingDocFile = null;
@@ -187,30 +179,57 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
         }
     }
 
+    function showDocStream(stream) {
+        cameraStream = stream;
+        if (cameraVideo) {
+            cameraVideo.srcObject = stream;
+        }
+        if (cameraWrap) {
+            cameraWrap.classList.remove('d-none');
+        }
+    }
+
+    function docCameraError(err) {
+        var name = err && err.name ? err.name : '';
+        var message;
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+            message = 'Izin kamera ditolak. Izinkan akses kamera di pengaturan browser, lalu coba lagi.';
+        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+            message = 'Tidak ada kamera terdeteksi di perangkat ini.';
+        } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+            message = 'Kamera sedang dipakai aplikasi lain.';
+        } else {
+            message = 'Tidak dapat mengakses kamera'
+                + (name ? ' (' + name + ')' : '')
+                + ': ' + (err && err.message ? err.message : 'izin ditolak atau tidak ada kamera.');
+        }
+        fail(message);
+    }
+
     function openDocCamera() {
+        // Kamera hanya tersedia di secure context (HTTPS, atau localhost).
+        if (!window.isSecureContext) {
+            fail('Kamera hanya bisa diakses lewat koneksi aman (HTTPS). Periksa alamat aplikasi, lalu coba lagi.');
+            return;
+        }
+
         if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-            if (cameraFallback) { cameraFallback.click(); }
-            else { fail('Kamera tidak didukung di perangkat ini.'); }
+            // Tidak membuka file explorer diam-diam.
+            fail('Browser ini tidak mendukung akses kamera langsung. Pilih berkas manual.');
             return;
         }
 
         navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: 'environment' } },
             audio: false
-        }).then(function (stream) {
-            cameraStream = stream;
-            if (cameraVideo) {
-                cameraVideo.srcObject = stream;
+        }).then(showDocStream).catch(function (err) {
+            // Webcam desktop (mis. Edge Windows) bisa menolak facingMode; coba tanpa constraint.
+            if (err && err.name === 'OverconstrainedError') {
+                return navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                    .then(showDocStream)
+                    .catch(docCameraError);
             }
-            if (cameraWrap) {
-                cameraWrap.classList.remove('d-none');
-            }
-        }).catch(function (err) {
-            if (cameraFallback) {
-                cameraFallback.click();
-            } else {
-                fail('Tidak dapat mengakses kamera: ' + (err && err.message ? err.message : 'izin ditolak.'));
-            }
+            docCameraError(err);
         });
     }
 
@@ -266,23 +285,6 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
 
     if (cameraClose) {
         cameraClose.addEventListener('click', stopDocCamera);
-    }
-
-    if (cameraFallback) {
-        cameraFallback.addEventListener('change', function () {
-            var file = this.files && this.files[0];
-            if (!file) { return; }
-            pendingDocFile = file;
-            try {
-                var dt = new DataTransfer();
-                dt.items.add(file);
-                input.files = dt.files;
-            } catch (e) {
-                // pendingDocFile tetap dipakai.
-            }
-            this.value = '';
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-        });
     }
 
     var docModalEl = document.getElementById('uploadDokumenModal');

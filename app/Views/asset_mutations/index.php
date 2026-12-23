@@ -11,12 +11,23 @@
             </p>
         </div>
 
-        <button type="button"
+        <div class="d-flex gap-2">
+            <div class="dropdown">
+                <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                    Export
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><button type="button" class="dropdown-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
+                    <li><button type="button" class="dropdown-item" data-export-format="csv">CSV (.csv)</button></li>
+                </ul>
+            </div>
+            <button type="button"
                 class="btn btn-primary"
                 data-bs-toggle="modal"
                 data-bs-target="#mutasiModal">
             + Mutasi Aset
         </button>
+        </div>
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
@@ -151,6 +162,8 @@
             { data: 'reason', render: function (data) { return Inventaris.esc(data || '-'); } }
         ]
     });
+
+    Inventaris.bindExport(dt, Inventaris.baseUrl + 'asset-mutations/export');
 
     var mutasiForm = document.getElementById('mutasiForm');
     var mutasiToUnit = document.getElementById('mutasiToUnit');

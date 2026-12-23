@@ -20,6 +20,8 @@
                 Lokasi:
 
                 <?php if ($opname['location_id']): ?>
+                    <?= esc($opname['location_name']) ?>
+                    -
                     <?= esc($opname['building']) ?>
                     -
                     <?= esc($opname['room']) ?>
@@ -45,12 +47,21 @@
             <button type="button"
                    class="btn btn-success"
                    id="btnFinishOpname"
-                   <?= $opname['status'] === 'Selesai' ? 'hidden' : '' ?>>
+                   <?= $opname['status'] === 'Draft' ? '' : 'hidden' ?>>
                 Selesaikan Opname
+            </button>
+
+            <button type="button"
+                   class="btn btn-outline-danger"
+                   id="btnCancelOpname"
+                   <?= $opname['status'] === 'Draft' ? '' : 'hidden' ?>>
+                Batalkan Opname
             </button>
         </div>
 
     </div>
+
+    <?php if (($opname['opname_type'] ?? 'Aset') !== 'Stok' || !empty($details)): ?>
 
     <div class="card shadow-sm">
 
@@ -123,7 +134,7 @@
                                         data-found="<?= (int) $detail['is_found'] ?>"
                                         data-condition="<?= esc($detail['condition_status'], 'attr') ?>"
                                         data-notes="<?= esc($detail['notes'] ?? '', 'attr') ?>"
-                                        <?= $opname['status'] === 'Selesai' ? 'disabled' : '' ?>>
+                                        <?= $opname['status'] === 'Draft' ? '' : 'disabled' ?>>
                                     Periksa
                                 </button>
                             </td>
@@ -141,6 +152,10 @@
         </div>
 
     </div>
+
+    <?php endif; ?>
+
+    <?php if (($opname['opname_type'] ?? 'Aset') !== 'Aset' || !empty($stockDetails)): ?>
 
     <div class="card shadow-sm mt-4">
 
@@ -231,7 +246,7 @@
                                             data-system="<?= (int) $detail['system_qty'] ?>"
                                             data-physical="<?= esc($detail['physical_qty'] ?? '', 'attr') ?>"
                                             data-notes="<?= esc($detail['notes'] ?? '', 'attr') ?>"
-                                            <?= $opname['status'] === 'Selesai' ? 'disabled' : '' ?>>
+                                            <?= $opname['status'] === 'Draft' ? '' : 'disabled' ?>>
                                         Periksa
                                     </button>
                                 </td>
@@ -251,6 +266,8 @@
         </div>
 
     </div>
+
+    <?php endif; ?>
 
 </div>
 
@@ -332,9 +349,9 @@
     var status = <?= json_encode($opname['status']) ?>;
 
     function statusBadge(value) {
-        return value === 'Selesai'
-            ? '<span class="badge bg-success">Selesai</span>'
-            : '<span class="badge bg-warning text-dark">Draft</span>';
+        if (value === 'Selesai') return '<span class="badge bg-success">Selesai</span>';
+        if (value === 'Dibatalkan') return '<span class="badge bg-secondary">Dibatalkan</span>';
+        return '<span class="badge bg-warning text-dark">Draft</span>';
     }
 
     function foundBadge(value) {
@@ -358,11 +375,13 @@
     function setStatus(value) {
         status = value;
         document.getElementById('opname-status-badge').innerHTML = statusBadge(value);
-        document.getElementById('btnFinishOpname').hidden = value === 'Selesai';
-        if (value === 'Selesai') {
-            document.querySelectorAll('#tabel-asset-check .btn-check-asset, #tabel-stock-check .btn-check-stock')
-                .forEach(function (btn) { btn.disabled = true; });
-        }
+        var draft = value === 'Draft';
+        document.getElementById('btnFinishOpname').hidden = !draft;
+        var cancelBtn = document.getElementById('btnCancelOpname');
+        if (cancelBtn) { cancelBtn.hidden = !draft; }
+        // Editing hanya boleh saat Draft.
+        document.querySelectorAll('#tabel-asset-check .btn-check-asset, #tabel-stock-check .btn-check-stock')
+            .forEach(function (btn) { btn.disabled = !draft; });
     }
 
     setStatus(status);
@@ -370,7 +389,8 @@
     var checkAssetForm = document.getElementById('checkAssetForm');
     var checkStockForm = document.getElementById('checkStockForm');
 
-    document.getElementById('tabel-asset-check').addEventListener('click', function (e) {
+    var assetTable = document.getElementById('tabel-asset-check');
+    if (assetTable) { assetTable.addEventListener('click', function (e) {
         var btn = e.target.closest('.btn-check-asset');
         if (!btn) return;
         var id = btn.getAttribute('data-id');
@@ -381,7 +401,7 @@
         checkAssetForm.elements['notes'].value = btn.getAttribute('data-notes');
         checkAssetForm.setAttribute('data-detail-id', id);
         Inventaris.openModal('checkAssetModal');
-    });
+    }); }
 
     checkAssetForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -396,7 +416,8 @@
         });
     });
 
-    document.getElementById('tabel-stock-check').addEventListener('click', function (e) {
+    var stockTable = document.getElementById('tabel-stock-check');
+    if (stockTable) { stockTable.addEventListener('click', function (e) {
         var btn = e.target.closest('.btn-check-stock');
         if (!btn) return;
         var id = btn.getAttribute('data-id');
@@ -408,7 +429,7 @@
         checkStockForm.elements['notes'].value = btn.getAttribute('data-notes');
         checkStockForm.setAttribute('data-detail-id', id);
         Inventaris.openModal('checkStockModal');
-    });
+    }); }
 
     checkStockForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -443,6 +464,31 @@
             }
         });
     });
+
+    var cancelBtn = document.getElementById('btnCancelOpname');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function () {
+            Inventaris.confirm({
+                title: 'Batalkan Opname',
+                message: 'Batalkan stock opname <?= esc($opname['opname_code']) ?>? Data pemeriksaan tidak dapat diubah setelah dibatalkan.',
+                okText: 'Batalkan',
+                onConfirm: function () {
+                    Inventaris.fetchJson('<?= base_url('stock-opnames/' . $opname['id'] . '/cancel') ?>', {}, 'POST')
+                        .then(function (json) {
+                            if (json.success) {
+                                Inventaris.toast(json.message);
+                                setStatus(json.data.status);
+                            } else {
+                                Inventaris.toast(json.message, 'danger');
+                            }
+                        })
+                        .catch(function () {
+                            Inventaris.toast('Koneksi gagal. Silakan coba lagi.', 'danger');
+                        });
+                }
+            });
+        });
+    }
 })();
 </script>
 <?= view('layout/footer') ?>

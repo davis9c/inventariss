@@ -10,6 +10,16 @@
                 Histori seluruh pergerakan barang (aset & barang stok).
             </p>
         </div>
+
+        <div class="dropdown">
+                <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                    Export
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><button type="button" class="dropdown-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
+                    <li><button type="button" class="dropdown-item" data-export-format="csv">CSV (.csv)</button></li>
+                </ul>
+            </div>            
     </div>
 
     <!-- FILTER -->
@@ -277,6 +287,7 @@
     });
 
     Inventaris.bindFilter('filterForm', dt);
+    Inventaris.bindExport(dt, baseUrl + 'stock-movements/export');
 
     // ── Modal detail ────────────────────────────────────────
     // Tidak ada ?detail=<id>: ID tidak pernah masuk URL, jadi tidak

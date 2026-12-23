@@ -515,6 +515,62 @@
         initTheme();
     }
 
+    /**
+     * Bangun URL export tabel dari state DataTables + filter form.
+     * extraParams dipakai untuk tabel client-side (mis. Laporan Inventaris).
+     */
+    function exportTableUrl(table, url, format, extraParams) {
+        var params = {};
+        var reserved = ['draw', 'columns', 'start', 'length', 'search', 'order', '_'];
+
+        if (table && table.ajax && typeof table.ajax.params === 'function') {
+            var p = table.ajax.params();
+            params['search[value]'] = p.search && p.search.value ? p.search.value : '';
+            if (p.order && p.order[0]) {
+                params['order[0][column]'] = p.order[0].column;
+                params['order[0][dir]'] = p.order[0].dir;
+            }
+            Object.keys(p).forEach(function (k) {
+                if (reserved.indexOf(k) === -1) params[k] = p[k];
+            });
+        } else if (table) {
+            params['search[value]'] = table.search();
+            var ord = table.order()[0] || [];
+            if (ord.length >= 2) {
+                params['order[0][column]'] = ord[0];
+                params['order[0][dir]'] = ord[1];
+            }
+        }
+
+        if (extraParams) {
+            Object.keys(extraParams).forEach(function (k) { params[k] = extraParams[k]; });
+        }
+
+        var qs = new URLSearchParams();
+        Object.keys(params).forEach(function (key) {
+            var value = params[key];
+            if (value === null || value === undefined || value === '') return;
+            if (Array.isArray(value)) {
+                value.forEach(function (v) { qs.append(key + '[]', v); });
+            } else {
+                qs.append(key, value);
+            }
+        });
+        qs.set('format', format);
+
+        return url + (url.indexOf('?') === -1 ? '?' : '&') + qs.toString();
+    }
+
+    function bindExport(table, url, extraParams) {
+        document.querySelectorAll('[data-export-format]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var format = btn.getAttribute('data-export-format');
+                var extra = typeof extraParams === 'function' ? extraParams() : extraParams;
+                window.location.href = exportTableUrl(table, url, format, extra);
+            });
+        });
+    }
+
     window.Inventaris = {
         baseUrl: baseUrl,
         theme: {
@@ -531,6 +587,8 @@
         datatable: datatable,
         bindFilter: bindFilter,
         filterParams: filterParams,
+        exportTableUrl: exportTableUrl,
+        bindExport: bindExport,
         clearErrors: clearErrors,
         showErrors: showErrors,
         resizeImage: resizeImage,

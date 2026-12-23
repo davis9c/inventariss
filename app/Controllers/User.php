@@ -44,6 +44,38 @@ class User extends BaseController
     }
 
     /**
+     * Buat link registrasi akun UserGate (reg-link); tampilkan url ke user.
+     */
+    public function createRegistrationLink()
+    {
+        $isAjax = $this->request->isAJAX();
+
+        // Link publik dibuat oleh UserGate; penyelesaian akun oleh user.
+        $result = $this->ug()->createRegistrationLink($this->token());
+
+        if (!$result['status']) {
+            if ($isAjax) {
+                return $this->respondError(
+                    $result['message'] ?: 'Gagal membuat link registrasi.',
+                    (int) ($result['code'] ?: 400)
+                );
+            }
+
+            return redirect()->back()
+                ->with('error', $result['message'] ?: 'Gagal membuat link registrasi.');
+        }
+
+        $url = $result['data']['url'] ?? null;
+
+        if ($isAjax) {
+            return $this->respondSuccess('Link registrasi dibuat.', $result['data']);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Link registrasi dibuat: ' . ($url ?? 'lihat UserGate.'));
+    }
+
+    /**
      * Daftar user — data dari UserGate + role/lokasi lokal.
      */
     /**

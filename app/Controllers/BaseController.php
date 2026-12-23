@@ -138,6 +138,79 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Nilai pencarian DataTables (?search[value]=...) untuk export tabel.
+     */
+    protected function exportSearch(): string
+    {
+        $search = $this->request->getGet('search');
+
+        return is_array($search) ? trim((string) ($search['value'] ?? '')) : '';
+    }
+
+    /**
+     * Terapkan pencarian yang sama dengan DataTables ke query export.
+     *
+     * @param list<string> $columns
+     */
+    protected function applyExportSearch($builder, array $columns, string $search): void
+    {
+        if ($search === '') {
+            return;
+        }
+
+        $builder->groupStart();
+        foreach ($columns as $column) {
+            $builder->orLike($column, $search);
+        }
+        $builder->groupEnd();
+    }
+
+    /**
+     * Kolom & arah urutan dari parameter DataTables (?order[0][column]=...).
+     *
+     * @param array<int, string> $sortable
+     *
+     * @return array{0:string, 1:string}
+     */
+    protected function exportOrder(array $sortable, string $defaultColumn, string $defaultDir = 'DESC'): array
+    {
+        $order = $this->request->getGet('order');
+        $column = $defaultColumn;
+        $dir = strtoupper($defaultDir) === 'ASC' ? 'ASC' : 'DESC';
+
+        if (is_array($order)
+            && isset($order[0]['column'], $order[0]['dir'])
+            && isset($sortable[(int) $order[0]['column']])) {
+            $column = $sortable[(int) $order[0]['column']];
+            $dir = strtolower((string) $order[0]['dir']) === 'asc' ? 'ASC' : 'DESC';
+        }
+
+        return [$column, $dir];
+    }
+
+    /**
+     * Respons unduhan tabel sesuai ?format=xlsx|csv.
+     *
+     * @param list<string>      $headers
+     * @param list<list<mixed>> $rows
+     */
+    protected function sendTableExport(string $basename, array $headers, array $rows): ResponseInterface
+    {
+        $format = (string) $this->request->getGet('format');
+
+        if (! in_array($format, ['xlsx', 'csv'], true)) {
+            return redirect()->back()->with('error', 'Format export tidak didukung.');
+        }
+
+        return (new \App\Libraries\Exporter())->table(
+            $format,
+            $basename . '-' . date('Ymd-Hi'),
+            $headers,
+            $rows
+        );
+    }
+
+    /**
      * Membangun payload DataTables server-side dari query builder.
      *
      * @param string   $table            Nama tabel utama (untuk builder baru)

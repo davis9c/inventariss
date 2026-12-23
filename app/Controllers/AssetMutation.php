@@ -28,50 +28,7 @@ class AssetMutation extends BaseController
             return $this->respondAjax($this->datatableResponse(
                 'inventory_transactions',
                 function ($b) {
-                    $b->select('
-                        inventory_transactions.*,
-                        assets.asset_code,
-                        assets.name as asset_name,
-                        fl.name as from_location_name,
-                        tl.name as to_location_name,
-                        users.name as created_by_name
-                    ')
-                        ->join(
-                            'assets',
-                            'assets.id = inventory_transactions.asset_id'
-                        )
-                        ->join(
-                            'locations fl',
-                            'fl.id = inventory_transactions.from_location_id',
-                            'left'
-                        )
-                        ->join(
-                            'locations tl',
-                            'tl.id = inventory_transactions.to_location_id',
-                            'left'
-                        )
-                        ->join(
-                            'users',
-                            'users.id = inventory_transactions.created_by',
-                            'left'
-                        )
-                        ->where('inventory_transactions.item_type', 'Aset')
-                        ->where('inventory_transactions.transaction_type', 'Mutasi');
-
-                    if (has_location_restriction()) {
-                        $locationIds = user_location_ids();
-
-                        $b->groupStart()
-                            ->whereIn(
-                                'inventory_transactions.from_location_id',
-                                $locationIds
-                            )
-                            ->orWhereIn(
-                                'inventory_transactions.to_location_id',
-                                $locationIds
-                            )
-                            ->groupEnd();
-                    }
+                    $this->configureMutationListQuery($b);
                 },
                 [
                     'inventory_transactions.transaction_code',
@@ -132,6 +89,91 @@ class AssetMutation extends BaseController
                 ->findAll(),
             'locations' => $locationBuilder->findAll(),
         ]);
+    }
+
+    private function configureMutationListQuery($builder): void
+    {
+        $builder->select('
+                inventory_transactions.*,
+                assets.asset_code,
+                assets.name as asset_name,
+                fl.name as from_location_name,
+                tl.name as to_location_name,
+                users.name as created_by_name
+            ')
+            ->join('assets', 'assets.id = inventory_transactions.asset_id')
+            ->join('locations fl', 'fl.id = inventory_transactions.from_location_id', 'left')
+            ->join('locations tl', 'tl.id = inventory_transactions.to_location_id', 'left')
+            ->join('users', 'users.id = inventory_transactions.created_by', 'left')
+            ->where('inventory_transactions.item_type', 'Aset')
+            ->where('inventory_transactions.transaction_type', 'Mutasi');
+
+        if (has_location_restriction()) {
+            $locationIds = user_location_ids();
+
+            $builder->groupStart()
+                ->whereIn('inventory_transactions.from_location_id', $locationIds)
+                ->orWhereIn('inventory_transactions.to_location_id', $locationIds)
+                ->groupEnd();
+        }
+    }
+
+    private function mutationListSearchColumns(): array
+    {
+        return [
+            'inventory_transactions.transaction_code',
+            'assets.asset_code',
+            'assets.name',
+            'fl.name',
+            'tl.name',
+            'inventory_transactions.reason',
+            'inventory_transactions.notes',
+            'users.name',
+        ];
+    }
+
+    private function mutationListSortableColumns(): array
+    {
+        return [
+            0 => 'inventory_transactions.transaction_date',
+            1 => 'assets.name',
+            2 => 'fl.name',
+            3 => 'tl.name',
+        ];
+    }
+
+    public function export()
+    {
+        $search = $this->exportSearch();
+        $builder = db_connect()->table('inventory_transactions');
+        $this->configureMutationListQuery($builder);
+        $this->applyExportSearch($builder, $this->mutationListSearchColumns(), $search);
+
+        [$column, $dir] = $this->exportOrder(
+            $this->mutationListSortableColumns(),
+            'inventory_transactions.transaction_date',
+            'DESC'
+        );
+
+        $mutations = $builder->orderBy($column, $dir)->get()->getResultArray();
+
+        $rows = array_map(static fn (array $row): array => [
+            $row['transaction_date'],
+            $row['asset_code'] ?? '',
+            $row['asset_name'] ?? '',
+            $row['from_location_name'] ?? '',
+            $row['to_location_name'] ?? '',
+            $row['reason'] ?? '',
+        ], $mutations);
+
+        return $this->sendTableExport('data-mutasi-aset', [
+            'Tanggal',
+            'Kode Barang',
+            'Nama Barang',
+            'Dari Lokasi',
+            'Ke Lokasi',
+            'Alasan',
+        ], $rows);
     }
 
     public function create()

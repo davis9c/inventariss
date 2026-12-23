@@ -13,6 +13,7 @@ class StockOpnameModel extends Model
         'opname_code',
         'opname_date',
         'location_id',
+        'opname_type',
         'status',
         'notes',
         'created_by',

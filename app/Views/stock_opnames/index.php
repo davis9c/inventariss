@@ -13,9 +13,20 @@
             </p>
         </div>
 
-        <button type="button" class="btn btn-primary" id="btnCreateOpname">
+        <div class="d-flex gap-2">
+            <div class="dropdown">
+                <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                    Export
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><button type="button" class="dropdown-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
+                    <li><button type="button" class="dropdown-item" data-export-format="csv">CSV (.csv)</button></li>
+                </ul>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnCreateOpname">
             + Buat Stock Opname
         </button>
+        </div>
 
     </div>
 
@@ -87,11 +98,19 @@
                             <option value="">-- Semua Lokasi --</option>
                             <?php foreach ($locations as $location): ?>
                                 <option value="<?= (int) $location['id'] ?>">
-                                    <?= esc($location['building']) ?> - <?= esc($location['room']) ?>
+                                    <?= esc($location['name']) ?> - <?= esc($location['building']) ?> - <?= esc($location['room']) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
                         <small class="text-muted">Kosongkan jika ingin memeriksa seluruh lokasi.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jenis Stok Opname</label>
+                        <select name="opname_type" class="form-select" required>
+                            <option value="Aset">Stok Opname Barang Aset</option>
+                            <option value="Stok">Stok Opname Barang Stok</option>
+                        </select>
+                        <small class="text-muted">Pilih salah satu; barang aset dan barang stok tidak dicampur.</small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Catatan</label>
@@ -116,14 +135,15 @@
     var createForm  = document.getElementById('createOpnameForm');
 
     function statusBadge(value) {
-        return value === 'Selesai'
-            ? '<span class="badge bg-success">Selesai</span>'
-            : '<span class="badge bg-warning text-dark">Draft</span>';
+        if (value === 'Selesai') return '<span class="badge bg-success">Selesai</span>';
+        if (value === 'Dibatalkan') return '<span class="badge bg-secondary">Dibatalkan</span>';
+        return '<span class="badge bg-warning text-dark">Draft</span>';
     }
 
     function locationHtml(row) {
         if (row.location_id) {
-            return Inventaris.esc(row.building) + ' - ' + Inventaris.esc(row.room);
+            return [Inventaris.esc(row.location_name), Inventaris.esc(row.building), Inventaris.esc(row.room)]
+                .filter(function (v) { return v; }).join(' - ');
         }
         return '<span class="text-muted">Semua lokasi</span>';
     }
@@ -145,6 +165,8 @@
             }
         ]
     });
+
+    Inventaris.bindExport(dt, baseUrl + 'stock-opnames/export');
 
     function showCreate() {
         createForm.reset();

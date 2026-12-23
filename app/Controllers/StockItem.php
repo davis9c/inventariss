@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Exporter;
 use App\Models\AssetModel;
 use App\Models\CategoryModel;
 use App\Models\InventoryTransactionModel;
@@ -58,39 +59,7 @@ class StockItem extends BaseController
             return $this->respondAjax($this->datatableResponse(
                 'stock_items',
                 function ($b) {
-                    $b->select('
-                        stock_items.*,
-                        categories.name as category_name,
-                        units.name as unit_name,
-                        locations.name as location_name,
-                        (SELECT ii.id FROM item_images ii
-                          WHERE ii.item_type = \'stock_item\'
-                            AND ii.item_id = stock_items.id
-                          ORDER BY ii.id ASC LIMIT 1) AS image_id
-                    ')
-                        ->join(
-                            'categories',
-                            'categories.id = stock_items.category_id',
-                            'left'
-                        )
-                        ->join(
-                            'units',
-                            'units.id = stock_items.unit_id',
-                            'left'
-                        )
-                        ->join(
-                            'locations',
-                            'locations.id = stock_items.location_id',
-                            'left'
-                        );
-
-                    if (has_location_restriction()) {
-                        $b->whereIn('stock_items.location_id', user_location_ids());
-                    }
-
-                    if (! $this->isSuperAdmin()) {
-                        $b->where('stock_items.is_active', 1);
-                    }
+                    $this->configureStockItemListQuery($b);
                 },
                 [
                     'stock_items.item_code',
@@ -114,43 +83,13 @@ class StockItem extends BaseController
             ));
         }
 
-        $builder = $this->itemModel
-            ->select('
-                stock_items.*,
-                categories.name as category_name,
-                units.name as unit_name,
-                locations.name as location_name
-            ')
-            ->join(
-                'categories',
-                'categories.id = stock_items.category_id',
-                'left'
-            )
-            ->join(
-                'units',
-                'units.id = stock_items.unit_id',
-                'left'
-            )
-            ->join(
-                'locations',
-                'locations.id = stock_items.location_id',
-                'left'
-            );
-
-        if (has_location_restriction()) {
-            $builder->whereIn(
-                'stock_items.location_id',
-                user_location_ids()
-            );
-        }
-
-        if (! $this->isSuperAdmin()) {
-            $builder->where('stock_items.is_active', 1);
-        }
+        $builder = db_connect()->table('stock_items');
+        $this->configureStockItemListQuery($builder);
 
         $items = $builder
             ->orderBy('stock_items.name', 'ASC')
-            ->findAll();
+            ->get()
+            ->getResultArray();
 
         $locationBuilder = $this->locationModel
             ->where('is_active', 1);
@@ -177,6 +116,99 @@ class StockItem extends BaseController
                 ->orderBy('name', 'ASC')
                 ->findAll(),
         ]);
+    }
+
+    /**
+     * Query dasar daftar barang stok (kolom + join + batas akses).
+     */
+    private function configureStockItemListQuery($builder): void
+    {
+        $builder->select('
+                stock_items.*,
+                categories.name as category_name,
+                units.name as unit_name,
+                locations.name as location_name,
+                (SELECT ii.id FROM item_images ii
+                  WHERE ii.item_type = \'stock_item\'
+                    AND ii.item_id = stock_items.id
+                  ORDER BY ii.id ASC LIMIT 1) AS image_id
+            ')
+            ->join('categories', 'categories.id = stock_items.category_id', 'left')
+            ->join('units', 'units.id = stock_items.unit_id', 'left')
+            ->join('locations', 'locations.id = stock_items.location_id', 'left');
+
+        if (has_location_restriction()) {
+            $builder->whereIn('stock_items.location_id', user_location_ids());
+        }
+
+        if (! $this->isSuperAdmin()) {
+            $builder->where('stock_items.is_active', 1);
+        }
+    }
+
+    private function stockItemListSearchColumns(): array
+    {
+        return [
+            'stock_items.item_code',
+            'stock_items.name',
+            'categories.name',
+            'units.name',
+            'locations.name',
+        ];
+    }
+
+    private function stockItemListSortableColumns(): array
+    {
+        return [
+            1 => 'stock_items.item_code',
+            2 => 'stock_items.name',
+            3 => 'categories.name',
+            4 => 'units.name',
+            5 => 'stock_items.quantity',
+            6 => 'locations.name',
+            7 => 'stock_items.is_active',
+            8 => 'stock_items.created_at',
+        ];
+    }
+
+    public function export()
+    {
+        $search = $this->exportSearch();
+        $builder = db_connect()->table('stock_items');
+        $this->configureStockItemListQuery($builder);
+        $this->applyExportSearch($builder, $this->stockItemListSearchColumns(), $search);
+
+        [$column, $dir] = $this->exportOrder(
+            $this->stockItemListSortableColumns(),
+            'stock_items.created_at',
+            'DESC'
+        );
+
+        $items = $builder->orderBy($column, $dir)->get()->getResultArray();
+
+        $rows = array_map(static fn (array $row): array => [
+            $row['item_code'],
+            $row['name'],
+            $row['category_name'] ?? '',
+            $row['unit_name'] ?? '',
+            (int) $row['quantity'],
+            $row['satuan'] ?? '',
+            $row['location_name'] ?? '',
+            ((int) ($row['is_active'] ?? 0)) === 1 ? 'Aktif' : 'Non-aktif',
+            $row['created_at'] ?? '',
+        ], $items);
+
+        return $this->sendTableExport('data-barang-stok', [
+            'Kode Barang',
+            'Nama Barang',
+            'Kategori',
+            'Unit',
+            'Stok',
+            'Satuan',
+            'Lokasi',
+            'Status',
+            'Tanggal Dibuat',
+        ], $rows);
     }
 
     public function create()
@@ -346,31 +378,65 @@ class StockItem extends BaseController
             ->with('success', $successMessage);
     }
 
-    public function show($id)
+    private function findStockItemDetail($id): ?array
     {
-        $item = $this->itemModel
+        return $this->itemModel
             ->select('
                 stock_items.*,
                 categories.name as category_name,
                 units.name as unit_name,
                 locations.name as location_name
             ')
-            ->join(
-                'categories',
-                'categories.id = stock_items.category_id',
-                'left'
-            )
-            ->join(
-                'units',
-                'units.id = stock_items.unit_id',
-                'left'
-            )
-            ->join(
-                'locations',
-                'locations.id = stock_items.location_id',
-                'left'
-            )
+            ->join('categories', 'categories.id = stock_items.category_id', 'left')
+            ->join('units', 'units.id = stock_items.unit_id', 'left')
+            ->join('locations', 'locations.id = stock_items.location_id', 'left')
             ->find($id);
+    }
+
+    private function stockItemHistory($id): array
+    {
+        $transactions = $this->transactionModel
+            ->select('
+                inventory_transactions.*,
+                fl.name as from_location_name,
+                tl.name as to_location_name,
+                users.name as created_by_name
+            ')
+            ->join('locations fl', 'fl.id = inventory_transactions.from_location_id', 'left')
+            ->join('locations tl', 'tl.id = inventory_transactions.to_location_id', 'left')
+            ->join('users', 'users.id = inventory_transactions.created_by', 'left')
+            ->where('inventory_transactions.stock_item_id', $id)
+            ->orderBy('inventory_transactions.transaction_date', 'ASC')
+            ->orderBy('inventory_transactions.id', 'ASC')
+            ->findAll();
+
+        // Hitung saldo berjalan dari histori transaksi
+        $balance = 0;
+        $history = [];
+
+        foreach ($transactions as $transaction) {
+            switch ($transaction['transaction_type']) {
+                case 'Masuk':
+                case 'Penyesuaian Naik':
+                    $balance += (int) $transaction['quantity'];
+                    break;
+
+                case 'Keluar':
+                case 'Penyesuaian Turun':
+                    $balance -= (int) $transaction['quantity'];
+                    break;
+            }
+
+            $transaction['balance'] = $balance;
+            $history[]              = $transaction;
+        }
+
+        return $history;
+    }
+
+    public function show($id)
+    {
+        $item = $this->findStockItemDetail($id);
 
         if (!$item) {
             if ($this->request->getGet('format') === 'json') {
@@ -402,53 +468,7 @@ class StockItem extends BaseController
                 );
         }
 
-        $transactions = $this->transactionModel
-            ->select('
-                inventory_transactions.*,
-                fl.name as from_location_name,
-                tl.name as to_location_name,
-                users.name as created_by_name
-            ')
-            ->join(
-                'locations fl',
-                'fl.id = inventory_transactions.from_location_id',
-                'left'
-            )
-            ->join(
-                'locations tl',
-                'tl.id = inventory_transactions.to_location_id',
-                'left'
-            )
-            ->join(
-                'users',
-                'users.id = inventory_transactions.created_by',
-                'left'
-            )
-            ->where('inventory_transactions.stock_item_id', $id)
-            ->orderBy('inventory_transactions.transaction_date', 'ASC')
-            ->orderBy('inventory_transactions.id', 'ASC')
-            ->findAll();
-
-        // Hitung saldo berjalan dari histori transaksi
-        $balance = 0;
-        $history = [];
-
-        foreach ($transactions as $transaction) {
-            switch ($transaction['transaction_type']) {
-                case 'Masuk':
-                case 'Penyesuaian Naik':
-                    $balance += (int) $transaction['quantity'];
-                    break;
-
-                case 'Keluar':
-                case 'Penyesuaian Turun':
-                    $balance -= (int) $transaction['quantity'];
-                    break;
-            }
-
-            $transaction['balance'] = $balance;
-            $history[]              = $transaction;
-        }
+        $history = $this->stockItemHistory($id);
 
         $locationBuilder = $this->locationModel
             ->where('is_active', 1);
@@ -496,6 +516,81 @@ class StockItem extends BaseController
             'locations'         => $locations,
             'transferLocations' => $transferLocations,
         ]);
+    }
+
+    /**
+     * Report PDF satu barang stok untuk keperluan laporan.
+     */
+    public function report($id)
+    {
+        $item = $this->findStockItemDetail($id);
+
+        if (! $item) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        if (! can_access_location($item['location_id'])) {
+            return redirect()
+                ->to('/stock-items')
+                ->with('error', 'Anda tidak memiliki akses ke barang stok tersebut.');
+        }
+
+        $history = $this->stockItemHistory($id);
+        $images = (new ItemImageModel())->forItem(ItemImageModel::TYPE_STOCK_ITEM, (int) $id);
+        $inTypes = ['Masuk', 'Penyesuaian Naik'];
+        $outTypes = ['Keluar', 'Penyesuaian Turun'];
+
+        $details = [
+            'Kode Barang'  => $item['item_code'],
+            'Nama Barang'  => $item['name'],
+            'Kategori'     => $item['category_name'] ?: '-',
+            'Unit'         => $item['unit_name'] ?: '-',
+            'Lokasi'       => $item['location_name'] ?: '-',
+            'Satuan'       => $item['satuan'] ?: '-',
+            'Stok Tersedia' => (int) $item['quantity'] . ' ' . ($item['satuan'] ?: ''),
+            'Status'       => ((int) $item['is_active'] === 1) ? 'Aktif' : 'Non-aktif',
+            'Deskripsi'    => $item['description'] ?: '-',
+        ];
+
+        $historyRows = array_map(static function (array $trx) use ($inTypes, $outTypes): array {
+            $location = match (true) {
+                $trx['transaction_type'] === 'Pindah' => ($trx['from_location_name'] ?: '-') . ' -> ' . ($trx['to_location_name'] ?: '-'),
+                in_array($trx['transaction_type'], $inTypes, true) => $trx['to_location_name'] ?: '-',
+                default => $trx['from_location_name'] ?: '-',
+            };
+
+            return [
+                $trx['transaction_date'],
+                $trx['transaction_type'],
+                in_array($trx['transaction_type'], $inTypes, true) ? '+' . (int) $trx['quantity'] : '',
+                in_array($trx['transaction_type'], $outTypes, true) ? '-' . (int) $trx['quantity'] : '',
+                (int) $trx['balance'],
+                $location,
+                $trx['reason'] ?: ($trx['notes'] ?: '-'),
+            ];
+        }, $history);
+
+        $sections = [[
+            'title'   => 'Riwayat Pergerakan Stok',
+            'columns' => ['Tanggal', 'Transaksi', 'Masuk', 'Keluar', 'Saldo', 'Lokasi', 'Keterangan'],
+            'rows'    => $historyRows,
+        ]];
+
+        $exporter = new Exporter();
+
+        $html = view('reports/pdf/item', [
+            'title'       => 'Report Barang Stok',
+            'itemLabel'   => 'Barang Stok',
+            'details'     => $details,
+            'image'       => $exporter->imageDataUri($images[0] ?? null),
+            'sections'    => $sections,
+            'generatedAt' => date('d-m-Y H:i'),
+        ]);
+
+        return $exporter->pdf(
+            'report-stok-' . $item['item_code'] . '-' . date('Ymd'),
+            $html
+        );
     }
 
     public function stockIn($id)

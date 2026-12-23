@@ -109,13 +109,6 @@ $imageQuality     = (float) ($imageConfig->jpegQuality ?? 0.82);
                         <canvas id="gambarKameraCanvas" class="d-none"></canvas>
                     </div>
 
-                    <!-- Fallback untuk perangkat/browser yang tidak mendukung getUserMedia -->
-                    <input type="file"
-                           id="gambarKameraFileInput"
-                           accept="image/*"
-                           capture="environment"
-                           class="d-none">
-
                     <div id="gambarInfo" class="small text-muted mb-2"></div>
                     <div id="gambarError" class="alert alert-danger d-none" role="alert"></div>
 
@@ -147,7 +140,6 @@ $imageQuality     = (float) ($imageConfig->jpegQuality ?? 0.82);
     var cameraCanvas   = document.getElementById('gambarKameraCanvas');
     var cameraCapture  = document.getElementById('gambarKameraCaptureBtn');
     var cameraClose    = document.getElementById('gambarKameraTutupBtn');
-    var cameraFallback = document.getElementById('gambarKameraFileInput');
 
     var cameraStream = null;
     var pendingCameraFile = null;
@@ -172,35 +164,60 @@ $imageQuality     = (float) ($imageConfig->jpegQuality ?? 0.82);
         }
     }
 
+    function showStream(stream) {
+        cameraStream = stream;
+        if (cameraVideo) {
+            cameraVideo.srcObject = stream;
+        }
+        if (cameraWrap) {
+            cameraWrap.classList.remove('d-none');
+        }
+    }
+
+    function cameraError(err) {
+        var name = err && err.name ? err.name : '';
+        var message;
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+            message = 'Izin kamera ditolak. Izinkan akses kamera di pengaturan browser, lalu coba lagi.';
+        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+            message = 'Tidak ada kamera terdeteksi di perangkat ini.';
+        } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+            message = 'Kamera sedang dipakai aplikasi lain.';
+        } else {
+            message = 'Tidak dapat mengakses kamera'
+                + (name ? ' (' + name + ')' : '')
+                + ': ' + (err && err.message ? err.message : 'izin ditolak atau tidak ada kamera.');
+        }
+        fail(message);
+    }
+
     function openCamera() {
         errBox.classList.add('d-none');
         info.textContent = '';
 
+        // Kamera hanya tersedia di secure context (HTTPS, atau localhost).
+        if (!window.isSecureContext) {
+            fail('Kamera hanya bisa diakses lewat koneksi aman (HTTPS). Periksa alamat aplikasi, lalu coba lagi.');
+            return;
+        }
+
         if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-            // Perangkat/browser tidak mendukung kamera langsung.
-            if (cameraFallback) { cameraFallback.click(); }
-            else { fail('Kamera tidak didukung di perangkat ini.'); }
+            // Tidak membuka file explorer diam-diam; pilih gambar manual tetap tersedia.
+            fail('Browser ini tidak mendukung akses kamera langsung. Pilih gambar dari file.');
             return;
         }
 
         navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: 'environment' } },
             audio: false
-        }).then(function (stream) {
-            cameraStream = stream;
-            if (cameraVideo) {
-                cameraVideo.srcObject = stream;
+        }).then(showStream).catch(function (err) {
+            // Webcam desktop (mis. Edge Windows) bisa menolak facingMode; coba tanpa constraint.
+            if (err && err.name === 'OverconstrainedError') {
+                return navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                    .then(showStream)
+                    .catch(cameraError);
             }
-            if (cameraWrap) {
-                cameraWrap.classList.remove('d-none');
-            }
-        }).catch(function (err) {
-            // Izin ditolak / tidak ada kamera: coba fallback.
-            if (cameraFallback) {
-                cameraFallback.click();
-            } else {
-                fail('Tidak dapat mengakses kamera: ' + (err && err.message ? err.message : 'izin ditolak.'));
-            }
+            cameraError(err);
         });
     }
 
@@ -268,23 +285,6 @@ $imageQuality     = (float) ($imageConfig->jpegQuality ?? 0.82);
 
     if (cameraClose) {
         cameraClose.addEventListener('click', stopCamera);
-    }
-
-    if (cameraFallback) {
-        cameraFallback.addEventListener('change', function () {
-            var file = this.files && this.files[0];
-            if (!file) { return; }
-            pendingCameraFile = file;
-            try {
-                var dt = new DataTransfer();
-                dt.items.add(file);
-                input.files = dt.files;
-            } catch (e) {
-                // pendingCameraFile tetap dipakai saat submit.
-            }
-            this.value = '';
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-        });
     }
 
     // Hentikan kamera saat modal ditutup.

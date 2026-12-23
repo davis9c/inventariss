@@ -60,9 +60,8 @@ class UserGateLibrary
             $statusCode = $response->getStatusCode();
             $rawBody    = $response->getBody();
 
-            // Log untuk debugging
+            // Log untuk debugging; JANGAN log access_token/refresh_token.
             log_message('info', "[UserGateLibrary] {$method} {$url} → {$statusCode}");
-            log_message('info', "[UserGateLibrary] Response: {$rawBody}");
 
             $json = json_decode($rawBody, true);
 
@@ -132,6 +131,16 @@ class UserGateLibrary
     | Users
     |--------------------------------------------------------------------------
     */
+
+    /**
+     * Buat link registrasi akun baru (POST /reg-link).
+     * Hanya butuh X-API-Key + permission user.create.link; tanpa body.
+     * User melengkapi data + password lewat link publik; app local tidak set password.
+     */
+    public function createRegistrationLink(?string $accessToken = null): array
+    {
+        return $this->request('POST', '/reg-link', $accessToken);
+    }
 
     public function getUsers(
         string $accessToken,

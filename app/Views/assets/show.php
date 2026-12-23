@@ -19,6 +19,11 @@
                 Kembali
             </a>
 
+            <a href="<?= base_url('assets/' . $asset['id'] . '/report') ?>"
+                class="btn btn-outline-danger">
+                Report
+            </a>
+
             <button type="button"
                     class="btn btn-danger btn-toggle-asset-out"
                     id="btnAssetOut"
