@@ -115,19 +115,19 @@ MySQL ada di luar, dan `.env` yang menunjuk ke sana.
 
 ### Prasyarat
 
-- Docker 23+ (butuh BuildKit, karena `Dockerfile` memakai heredoc)
-- Docker Compose v2.24+ (contoh override port di bawah memakai tag `!override`)
+- Docker Engine dan Docker Compose v2
 - MySQL yang sudah bisa dijangkau dari host Docker
 - UserGate yang sudah bisa dijangkau dari host Docker
 
-### File yang berperan
+### Berkas yang berperan
 
-Hanya tiga, semuanya di root project:
+Semua berkas berikut berada di root project:
 
 | File | Isinya |
 |---|---|
-| `Dockerfile` | Image: ekstensi PHP, Apache, dan entrypoint. Script entrypoint ditulis inline, jadi tidak ada folder `docker/` |
+| `Dockerfile` | Image aplikasi, ekstensi PHP, dan konfigurasi Apache |
 | `docker-compose.yml` | Service, port, volume, dan satu-satunya override: `CI_ENVIRONMENT` |
+| `docker-entrypoint.sh` | Menyiapkan permission unggahan tanpa menjalankan migrasi database |
 | `.env` | Seluruh konfigurasi aplikasi. Di-*bind-mount* ke dalam container |
 
 ### Langkah-langkah
@@ -162,53 +162,50 @@ usergate.api_key = <api-key>
 
 `CI_ENVIRONMENT` **jangan** diubah di `.env`. Nilainya `development` di sana
 untuk server pengembangan, dan `docker-compose.yml` menimpanya dengan
-`production` untuk container. Nilai container menang tanpa mekanisme tambahan,
-karena PHP mengisi `$_ENV` dari process env sebelum CodeIgniter membaca `.env`.
+`production` untuk container.
 
 ```bash
 # 3. Build & jalankan
 docker compose up -d --build
 ```
 
-Migrasi dan seed **otomatis** dijalankan entrypoint setiap container start.
-Keduanya idempoten, jadi restart tidak menghapus dan tidak mengalikan baris.
-Tidak ada `chmod` manual juga -- `writable` sudah di-*chown* ke `www-data` saat
-build, dan entrypoint menyesuaikan owner `writable/uploads` (bind mount dari
-host) setiap container start.
-
-Cek log untuk memastikan:
+Container tidak menjalankan migrasi atau seeder saat start/restart. Karena
+database berada di luar Docker dan bisa dipakai bersama server pengembangan,
+jalankan keduanya secara sengaja setelah memastikan `.env` menunjuk ke database
+yang benar:
 
 ```bash
+docker compose exec app php spark migrate
+docker compose exec app php spark db:seed DatabaseSeeder
+```
+
+Perintah tersebut mengubah database yang ditentukan di `.env`. Entrypoint hanya
+menyiapkan permission `writable/uploads`; folder `writable` sudah dimiliki
+`www-data` di image. Periksa status dan log container:
+
+```bash
+docker compose ps
 docker compose logs app
 ```
 
-Yang diharapkan:
-
-```
-[entrypoint] database: 10.10.10.12
-[entrypoint] menunggu database (maks 30 detik)
-[entrypoint] menjalankan migrasi
-Migrations complete.
-[entrypoint] mengisi data awal (idempoten)
-Seeded: App\Database\Seeds\DatabaseSeeder
-```
-
-Kalau muncul `PERINGATAN: ... belum terjangkau`, container tetap jalan dan
-Apache tetap melayani, tapi migrate/seed dilewati. Perbaiki
-`database.default.*` di `.env`, lalu `docker compose restart app`.
+Jika aplikasi tidak dapat mengakses database atau UserGate, perbaiki alamat
+`database.default.*` atau `usergate.*` di `.env`, lalu restart container.
 
 Buka `app.baseURL` di browser.
 
 ### Mengubah port
 
-Port host ada di `docker-compose.yml`. Di belakang reverse proxy biasanya
-`8092:80` sudah cukup dan proxy yang meneruskan. Kalau perlu diganti, edit satu
-baris:
+Port host diambil dari `APP_PORT` di `.env` (default `8082`); port container
+tetap `80`. Samakan `app.baseURL` dengan alamat yang dipakai browser. Contoh
+untuk menggunakan port `8092`:
 
-```yaml
-ports:
-  - "80:80"
+```ini
+APP_PORT = 8092
+app.baseURL = 'http://localhost:8092/'
 ```
+
+Di belakang reverse proxy, arahkan proxy ke `127.0.0.1:${APP_PORT}` dan gunakan
+URL publik pada `app.baseURL`.
 
 ### Perintah Docker
 
@@ -278,9 +275,6 @@ Setelah itu jalankan `docker compose up -d --build` seperti biasa.
 
 ### Kalau build gagal
 
-**`RUN <<'SHELL'` ditolak atau build berhenti di situ** -- BuildKit versi lama
-tidak mendukung heredoc. Perbarui Docker ke 23+.
-
 **`chmod: cannot access '.../public/vendor'`** -- folder `public/vendor` tidak
 ada di checkout. File DataTables di sana harusnya ter-*commit*. Kalau
 `git status` menunjukkan `vendor/` ter-*ignore*, pastikan `.gitignore` menulis
@@ -334,8 +328,9 @@ inventaris/
 ├── writable/             # Cache, logs, session, uploads
 ├── .env                  # Environment config (per mesin, tidak di-commit)
 ├── .env.example          # Template .env (di-commit)
-├── Dockerfile            # Docker image, entrypoint ditulis inline
+├── Dockerfile            # Docker image
 ├── docker-compose.yml    # Docker compose
+├── docker-entrypoint.sh  # Permission unggahan saat container start
 ├── .dockerignore         # Berkas yang tidak ikut build context
 └── composer.json         # PHP dependencies
 ```

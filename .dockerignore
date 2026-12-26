@@ -22,8 +22,10 @@ tests/
 # menjalankan test; tidak pernah dipakai aplikasi dan tidak perlu masuk image.
 build/
 
-# Environment (will be mounted or copied)
-# .env
+# Environment (mounted at runtime; never include secrets in the image)
+.env
+.env.*
+!.env.example
 
 # Writable (will be mounted as volume)
 writable/cache/*

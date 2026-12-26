@@ -5,9 +5,8 @@
 # Yang TIDAK ada di sini:
 #   - service database. Tidak ada container MySQL, tidak ada volume db-data.
 #     MySQL dijalankan di luar Docker, jadi `depends_on` tidak ada gunanya.
-#   - override konfigurasi aplikasi lewat environment variable. Tidak ada satu
-#     pun nilai app.* atau database.* di blok environment, sehingga .env
-#     benar-benar satu-satunya sumber kebenaran.
+#   - override konfigurasi selain CI_ENVIRONMENT=production. Nilai app.* dan
+#     database.* tetap hanya dibaca dari .env.
 #   - service migrasi. Migrasi dan seeder dijalankan manual, lihat di bawah.
 #
 # `.env` tidak pernah ikut ter-copy ke image (lihat .dockerignore) dan juga
@@ -39,6 +38,8 @@ services:
     # restart, OOM, kernel update). Container yang sengaja dihentikan manual
     # (`docker compose stop`) tidak akan dihidupkan lagi -- beda dari `always`.
     restart: unless-stopped
+    environment:
+      CI_ENVIRONMENT: production
     ports:
       # host:port di dalam container. Angka pertama diambil dari APP_PORT di
       # .env (Compose meng-interpolasi ./.env secara otomatis), dengan 8082
