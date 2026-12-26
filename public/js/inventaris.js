@@ -1,6 +1,45 @@
 (function () {
     'use strict';
 
+    // BS6 migration shim: convert leftover BS5 modal markup to <dialog class="dialog">.
+    // shortcut: DOM-rewrite shim, remove when all views are migrated to BS6 dialog markup.
+    function migrateModals(root) {
+        (root || document).querySelectorAll('.modal').forEach(function (modal) {
+            if (modal.tagName === 'DIALOG') return;
+            var dialog = document.createElement('dialog');
+            Array.from(modal.attributes).forEach(function (a) { dialog.setAttribute(a.name, a.value); });
+            var cls = (dialog.getAttribute('class') || '').replace(/\bmodal\b/g, 'dialog').replace(/\bfade\b/g, '').replace(/\s+/g, ' ').trim();
+            var inner = modal.querySelector('.modal-dialog');
+            if (inner) {
+                if (inner.classList.contains('modal-sm')) cls += ' dialog-sm';
+                if (inner.classList.contains('modal-lg')) cls += ' dialog-lg';
+                if (inner.classList.contains('modal-xl')) cls += ' dialog-xl';
+                if (inner.classList.contains('modal-fullscreen')) cls += ' dialog-fullscreen';
+                if (inner.classList.contains('modal-dialog-scrollable')) cls += ' dialog-scrollable';
+            }
+            dialog.setAttribute('class', cls);
+            dialog.removeAttribute('tabindex');
+            dialog.removeAttribute('role');
+            var content = modal.querySelector('.modal-content');
+            var source = content || inner || modal;
+            while (source.firstChild) dialog.appendChild(source.firstChild);
+            dialog.querySelectorAll('.modal-header').forEach(function (el) { el.classList.replace('modal-header', 'dialog-header'); });
+            dialog.querySelectorAll('.modal-body').forEach(function (el) { el.classList.replace('modal-body', 'dialog-body'); });
+            dialog.querySelectorAll('.modal-footer').forEach(function (el) { el.classList.replace('modal-footer', 'dialog-footer'); });
+            dialog.querySelectorAll('.modal-title').forEach(function (el) { el.classList.replace('modal-title', 'dialog-title'); });
+            var title = dialog.querySelector('.dialog-title');
+            if (title && !title.id && dialog.id) { title.id = dialog.id + 'Label'; }
+            if (title && title.id && !dialog.getAttribute('aria-labelledby')) dialog.setAttribute('aria-labelledby', title.id);
+            modal.parentNode.replaceChild(dialog, modal);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { migrateModals(document); });
+    } else {
+        migrateModals(document);
+    }
+
     var baseUrl = window.inventarisBaseUrl || '';
 
     function escapeHtml(value) {
@@ -16,33 +55,82 @@
     function toast(message, type) {
         type = type || 'success';
         var container = document.getElementById('toast-container');
-        if (!container) return;
+        if (!container) {
+            console.error('Inventaris.toast: #toast-container was not found.');
+            return;
+        }
         var colors = {
-            success: 'text-bg-success',
-            danger: 'text-bg-danger',
-            warning: 'text-bg-warning',
-            info: 'text-bg-info'
+            success: 'theme-success bg-success fg-white',
+            danger: 'theme-danger bg-danger fg-white',
+            warning: 'theme-warning bg-warning fg-white',
+            info: 'theme-info bg-info fg-white'
         };
         var el = document.createElement('div');
-        el.className = 'toast align-items-center border-0 ' + (colors[type] || colors.success);
+        el.className = 'toast show align-items-center border-0 ' + (colors[type] || colors.success);
+        el.setAttribute('role', type === 'danger' ? 'alert' : 'status');
+        el.setAttribute('aria-live', type === 'danger' ? 'assertive' : 'polite');
+        el.setAttribute('aria-atomic', 'true');
         el.innerHTML = '<div class="d-flex"><div class="toast-body"></div>' +
-            '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>';
+            '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button></div>';
         el.querySelector('.toast-body').textContent = message;
         container.appendChild(el);
-        var t = new bootstrap.Toast(el, { delay: 3500 });
-        el.addEventListener('hidden.bs.toast', function () { el.remove(); });
-        t.show();
+        window.setTimeout(function () {
+            if (!el.isConnected) return;
+            el.classList.remove('show');
+            window.setTimeout(function () { el.remove(); }, 200);
+        }, 3500);
+    }
+
+    var dialogAdapters = new WeakMap();
+
+    function getDialog(id) {
+        var el = document.getElementById(id);
+        if (!el || typeof el.showModal !== 'function' || typeof el.close !== 'function') {
+            console.error('Inventaris.dialog: expected a native dialog element with id "' + id + '".');
+            return null;
+        }
+
+        var adapter = dialogAdapters.get(el);
+        if (adapter) return adapter;
+
+        adapter = {
+            show: function () {
+                if (el.open) return;
+                el.showModal();
+                el.dispatchEvent(new Event('shown.bs.dialog', { bubbles: true }));
+            },
+            hide: function () {
+                if (el.open) el.close();
+            }
+        };
+
+        el.addEventListener('close', function () {
+            el.dispatchEvent(new Event('hidden.bs.dialog', { bubbles: true }));
+        });
+        el.addEventListener('cancel', function (event) {
+            if (el.getAttribute('data-bs-backdrop') === 'static' || el.getAttribute('data-bs-keyboard') === 'false') {
+                event.preventDefault();
+            }
+        });
+        el.addEventListener('click', function (event) {
+            if (event.target === el && el.getAttribute('data-bs-backdrop') !== 'static') {
+                adapter.hide();
+            }
+        });
+
+        dialogAdapters.set(el, adapter);
+        return adapter;
     }
 
     function openModal(id) {
-        var m = bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
-        m.show();
+        var m = getDialog(id);
+        if (m) m.show();
         return m;
     }
 
     function hideModal(id) {
-        var m = bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
-        m.hide();
+        var m = getDialog(id);
+        if (m) m.hide();
     }
 
     function confirm(opts) {
@@ -52,18 +140,18 @@
         document.getElementById('confirmModalMessage').textContent = opts.message || 'Yakin ingin melanjutkan?';
         var okBtn = document.getElementById('confirmModalOk');
         okBtn.textContent = opts.okText || 'Ya, Lanjutkan';
-        var m = bootstrap.Modal.getOrCreateInstance(modalEl);
+        var m = getDialog('confirmModal');
         var confirmed = false;
         okBtn.onclick = function () {
             confirmed = true;
-            m.hide();
+            if (m) m.hide();
         };
-        modalEl.addEventListener('hidden.bs.modal', function handler() {
-            modalEl.removeEventListener('hidden.bs.modal', handler);
+        modalEl.addEventListener('close', function handler() {
+            modalEl.removeEventListener('close', handler);
             okBtn.onclick = null;
             if (confirmed && opts.onConfirm) opts.onConfirm();
         }, { once: true });
-        m.show();
+        if (m) m.show();
     }
 
     function clearErrors(form) {
@@ -76,8 +164,8 @@
             var msg = Array.isArray(errors[name]) ? errors[name][0] : errors[name];
             var el = form.querySelector('[name="' + name + '"]');
             if (!el) return;
-            var input = el.matches('.form-control, .form-select, .form-check-input')
-                ? el : el.querySelector('.form-control, .form-select');
+            var input = el.matches('.form-control, .form-control, .form-check-input')
+                ? el : el.querySelector('.form-control, .form-control');
             if (!input) return;
             input.classList.add('is-invalid');
             var parent = input.parentElement;
@@ -474,10 +562,21 @@
     }
 
     function closeThemeDropdown(option) {
-        var dropdown = option.closest ? option.closest('.dropdown') : null;
-        var toggle = dropdown ? dropdown.querySelector('[data-bs-toggle="dropdown"]') : null;
-        if (!toggle || !window.bootstrap || !window.bootstrap.Dropdown) return;
-        window.bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+        var item = option.closest ? option.closest('.nav-item') : null;
+        var toggle = item ? item.querySelector('[data-bs-toggle="menu"]') : null;
+        if (!toggle) return;
+
+        if (window.bootstrap) {
+            var Ctor = window.bootstrap.Menu || window.bootstrap.Dropdown;
+            if (Ctor) {
+                Ctor.getOrCreateInstance(toggle).hide();
+                return;
+            }
+        }
+
+        toggle.setAttribute('aria-expanded', 'false');
+        var menu = item.querySelector(':scope > .menu');
+        if (menu) menu.classList.remove('show');
     }
 
     function onSystemThemeChange() {
@@ -491,6 +590,122 @@
             themeMedia.addListener(onSystemThemeChange);
         }
     }
+
+    function initializeNavbarDrawer() {
+        document.querySelectorAll('[data-app-drawer-toggle]').forEach(function (toggle) {
+            var drawer = document.getElementById(toggle.getAttribute('aria-controls'));
+            if (!drawer || typeof drawer.showModal !== 'function') {
+                console.error('Inventaris.navbar: drawer target must be a dialog.', toggle);
+                return;
+            }
+
+            drawer.addEventListener('close', function () {
+                toggle.setAttribute('aria-expanded', 'false');
+            });
+            drawer.addEventListener('click', function (event) {
+                if (event.target === drawer) drawer.close();
+            });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeNavbarDrawer, { once: true });
+    } else {
+        initializeNavbarDrawer();
+    }
+
+    document.addEventListener('click', function (event) {
+        var alertDismiss = event.target.closest('[data-bs-dismiss="alert"]');
+        if (alertDismiss) {
+            var alert = alertDismiss.closest('.alert');
+            if (alert) alert.remove();
+            return;
+        }
+
+        var toastDismiss = event.target.closest('[data-bs-dismiss="toast"]');
+        if (toastDismiss) {
+            var toastElement = toastDismiss.closest('.toast');
+            if (toastElement) toastElement.remove();
+            return;
+        }
+
+        var dialogToggle = event.target.closest('[data-bs-toggle="dialog"]');
+        if (dialogToggle && !(window.bootstrap && window.bootstrap.Dialog)) {
+            event.preventDefault();
+            var target = dialogToggle.getAttribute('data-bs-target');
+            if (!target || target.charAt(0) !== '#') {
+                console.error('Inventaris.dialog: data-bs-target must reference a dialog id.', dialogToggle);
+                return;
+            }
+            var dialog = getDialog(target.slice(1));
+            if (dialog) dialog.show();
+            return;
+        }
+
+        var dialogDismiss = event.target.closest('[data-bs-dismiss="dialog"]');
+        if (dialogDismiss && !(window.bootstrap && window.bootstrap.Dialog)) {
+            var dialogElement = dialogDismiss.closest('dialog');
+            if (!dialogElement) {
+                console.error('Inventaris.dialog: dismiss button is not inside a dialog.', dialogDismiss);
+                return;
+            }
+            var dialogInstance = getDialog(dialogElement.id);
+            if (dialogInstance) dialogInstance.hide();
+            return;
+        }
+
+        var toggle = event.target.closest('[data-app-drawer-toggle]');
+        if (toggle) {
+            var drawer = document.getElementById(toggle.getAttribute('aria-controls'));
+            if (!drawer || typeof drawer.showModal !== 'function') {
+                console.error('Inventaris.navbar: drawer target must be a dialog.', toggle);
+                return;
+            }
+
+            if (drawer.open) {
+                drawer.close();
+            } else {
+                drawer.showModal();
+            }
+            toggle.setAttribute('aria-expanded', String(drawer.open));
+            return;
+        }
+
+        var dismiss = event.target.closest('[data-app-drawer-dismiss]');
+        var drawer = dismiss && dismiss.closest('dialog');
+        if (drawer && drawer.open) drawer.close();
+    });
+
+    // Fallback toggle untuk BS6 menu di navbar (desktop drawer dipaksa tampil via CSS).
+    // shortcut: fallback manual; hapus jika BS6 Menu data-api sudah stabil di layout ini.
+    function closeMenus(except) {
+        document.querySelectorAll('[data-bs-toggle="menu"][aria-expanded="true"]').forEach(function (btn) {
+            if (btn === except) return;
+            btn.setAttribute('aria-expanded', 'false');
+            var item = btn.closest('.nav-item') || btn.parentElement;
+            var menu = item ? item.querySelector(':scope > .menu') : null;
+            if (menu) menu.classList.remove('show');
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var toggle = e.target.closest('[data-bs-toggle="menu"]');
+        if (toggle) {
+            // Biarkan BS6 Menu yang menangani jika instance-nya ada.
+            if (window.bootstrap && bootstrap.Menu && bootstrap.Menu.getInstance(toggle)) return;
+            var item = toggle.closest('.nav-item') || toggle.parentElement;
+            var menu = item ? item.querySelector(':scope > .menu') : null;
+            if (!menu) return;
+            e.preventDefault();
+            e.stopPropagation();
+            var isOpen = toggle.getAttribute('aria-expanded') === 'true';
+            closeMenus(toggle);
+            toggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            menu.classList.toggle('show', !isOpen);
+            return;
+        }
+        if (!e.target.closest('.menu')) closeMenus();
+    });
 
     document.addEventListener('click', function (e) {
         var option = e.target && e.target.closest ? e.target.closest('[data-theme-option]') : null;

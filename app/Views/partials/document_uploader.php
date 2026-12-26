@@ -41,13 +41,13 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Unggah Dokumen</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
 
                     <div class="mb-3">
                         <label class="form-label" for="<?= esc($documentFormId) ?>Judul">
-                            Judul <span class="text-danger">*</span>
+                            Judul <span class="fg-danger">*</span>
                         </label>
                         <input type="text"
                                class="form-control"
@@ -56,7 +56,7 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
                                maxlength="150"
                                required
                                placeholder="mis. Invoice pembelian 2026">
-                        <small class="text-muted">
+                        <small class="fg-2">
                             Judul membuat dokumen mudah dicari tanpa harus
                             membuka berkasnya.
                         </small>
@@ -74,7 +74,7 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
 
                     <div class="mb-3">
                         <label class="form-label" for="<?= esc($documentFormId) ?>Input">
-                            Berkas <span class="text-danger">*</span>
+                            Berkas <span class="fg-danger">*</span>
                         </label>
                         <input class="form-control"
                                type="file"
@@ -82,7 +82,7 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
                                name="document"
                                required
                                accept=".pdf,.jpg,.jpeg,.png">
-                        <small class="text-muted">
+                        <small class="fg-2">
                             PDF, JPG, atau PNG. Maksimal
                             <?= esc(document_size_label((int) $documentConfig->maxSizeBytes)) ?>
                             per berkas,
@@ -94,11 +94,11 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
 
                     <div class="mb-3">
                         <button type="button"
-                                class="btn btn-outline-secondary btn-sm"
+                                class="btn-outline theme-secondary btn-sm"
                                 id="<?= esc($documentFormId) ?>KameraBtn">
                             <i class="bi bi-camera"></i> Ambil dari Kamera
                         </button>
-                        <small class="text-muted ms-2">
+                        <small class="fg-2 ms-2">
                             Ambil foto langsung dari kamera (hasilnya JPEG).
                         </small>
                     </div>
@@ -111,10 +111,10 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
                                class="w-100 rounded border bg-dark"
                                style="max-height: 220px; object-fit: cover;"></video>
                         <div class="d-flex gap-2 mt-2">
-                            <button type="button" class="btn btn-primary btn-sm" id="<?= esc($documentFormId) ?>KameraCapture">
+                            <button type="button" class="btn-solid theme-primary btn-sm" id="<?= esc($documentFormId) ?>KameraCapture">
                                 <i class="bi bi-camera-fill"></i> Ambil Foto
                             </button>
-                            <button type="button" class="btn btn-secondary btn-sm" id="<?= esc($documentFormId) ?>KameraClose">
+                            <button type="button" class="btn-solid theme-secondary btn-sm" id="<?= esc($documentFormId) ?>KameraClose">
                                 Tutup
                             </button>
                         </div>
@@ -122,12 +122,12 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
                     </div>
 
                     <div id="<?= esc($documentFormId) ?>Preview" class="mb-2"></div>
-                    <div id="<?= esc($documentFormId) ?>Error" class="alert alert-danger d-none" role="alert"></div>
+                    <div id="<?= esc($documentFormId) ?>Error" class="alert theme-danger d-none" role="alert"></div>
 
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Unggah</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Unggah</button>
                 </div>
             </form>
         </div>
@@ -289,7 +289,7 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
 
     var docModalEl = document.getElementById('uploadDokumenModal');
     if (docModalEl) {
-        docModalEl.addEventListener('hidden.bs.modal', stopDocCamera);
+        docModalEl.addEventListener('hidden.bs.dialog', stopDocCamera);
     }
 
     // Peringatan lebih dulu di browser supaya tidak perlu bolak-balik ke
@@ -319,7 +319,7 @@ $documentOwnerId = (int) ($documentOwnerId ?? 0);
             return;
         }
 
-        prev.innerHTML = '<span class="badge text-bg-light text-dark">'
+        prev.innerHTML = '<span class="badge text-bg-light fg-1">'
             + Inventaris.esc(file.name) + ' ('
             + Math.max(1, Math.round(file.size / 1024)) + ' KB)</span>';
     });

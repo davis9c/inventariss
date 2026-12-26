@@ -8,14 +8,14 @@
 
         <div>
             <h3>Detail Transaksi</h3>
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Informasi lengkap pergerakan barang.
             </p>
         </div>
 
         <div>
             <a href="<?= base_url('stock-movements') ?>"
-                class="btn btn-secondary">
+                class="btn-solid theme-secondary">
                 Kembali
             </a>
         </div>
@@ -32,7 +32,7 @@
 
             <div class="row">
 
-                <div class="col-md-6">
+                <div class="md:col-6">
 
                     <table class="table table-borderless">
 
@@ -88,13 +88,13 @@
                                 <?php if ($transaction['item_type'] === 'Aset'): ?>
                                     <strong><?= esc($transaction['asset_name']) ?></strong>
                                     <br>
-                                    <small class="text-muted">
+                                    <small class="fg-2">
                                         Kode: <?= esc($transaction['asset_code']) ?>
                                     </small>
                                 <?php else: ?>
                                     <strong><?= esc($transaction['item_name']) ?></strong>
                                     <br>
-                                    <small class="text-muted">
+                                    <small class="fg-2">
                                         Kode: <?= esc($transaction['item_code']) ?>
                                         (<?= esc($transaction['satuan'] ?? '-') ?>)
                                     </small>
@@ -113,7 +113,7 @@
 
                 </div>
 
-                <div class="col-md-6">
+                <div class="md:col-6">
 
                     <table class="table table-borderless">
 

@@ -48,7 +48,10 @@
         initSelect2(document);
     }
 
-    document.addEventListener('shown.bs.modal', function (e) {
+    document.addEventListener('shown.bs.dialog', function (e) {
         initSelect2(e.target);
     });
+    document.addEventListener('toggle', function (e) {
+        if (e.target && e.target.matches && e.target.matches('dialog[open]')) initSelect2(e.target);
+    }, true);
 })();

@@ -8,7 +8,7 @@
     <div class="card shadow-sm mt-4">
         <div class="card-body">
 
-            <div class="alert alert-info">
+            <div class="alert theme-info">
                 <strong><?= esc($item['item_code']) ?></strong>
                 - <?= esc($item['name']) ?>
                 (Stok saat ini:
@@ -23,13 +23,13 @@
                 <?php $errors = session()->getFlashdata('errors') ?? []; ?>
 
                 <?php if (session()->getFlashdata('error')): ?>
-                    <div class="alert alert-danger">
+                    <div class="alert theme-danger">
                         <?= esc(session()->getFlashdata('error')) ?>
                     </div>
                 <?php endif; ?>
 
                 <?php if (session()->getFlashdata('success')): ?>
-                    <div class="alert alert-success">
+                    <div class="alert theme-success">
                         <?= esc(session()->getFlashdata('success')) ?>
                     </div>
                 <?php endif; ?>
@@ -37,7 +37,7 @@
                 <div class="row">
 
                     <!-- Jumlah -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Jumlah Konversi</label>
                         <input type="number"
                             name="quantity"
@@ -54,7 +54,7 @@
                     </div>
 
                     <!-- Kode aset -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Kode Barang (dasar)</label>
                         <input type="text"
                             name="asset_code"
@@ -67,13 +67,13 @@
                                 <?= esc($errors['asset_code']) ?>
                             </div>
                         <?php endif; ?>
-                        <small class="text-muted">
+                        <small class="fg-2">
                             Jika lebih dari 1 unit, kode akan diberi suffix otomatis.
                         </small>
                     </div>
 
                     <!-- Nama -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Nama Barang</label>
                         <input type="text"
                             name="name"
@@ -88,10 +88,10 @@
                     </div>
 
                     <!-- Kategori -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Kategori</label>
                         <select name="category_id"
-                            class="form-select <?= isset($errors['category_id']) ? 'is-invalid' : '' ?>"
+                            class="form-control <?= isset($errors['category_id']) ? 'is-invalid' : '' ?>"
                             required>
                             <option value="">-- Pilih Kategori --</option>
                             <?php foreach ($categories as $category): ?>
@@ -104,10 +104,10 @@
                     </div>
 
                     <!-- Unit -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Unit</label>
                         <select name="unit_id"
-                            class="form-select <?= isset($errors['unit_id']) ? 'is-invalid' : '' ?>"
+                            class="form-control <?= isset($errors['unit_id']) ? 'is-invalid' : '' ?>"
                             required>
                             <option value="">-- Pilih Unit --</option>
                             <?php foreach ($units as $unit): ?>
@@ -120,10 +120,10 @@
                     </div>
 
                     <!-- Lokasi -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Lokasi Tujuan</label>
                         <select name="location_id"
-                            class="form-select <?= isset($errors['location_id']) ? 'is-invalid' : '' ?>"
+                            class="form-control <?= isset($errors['location_id']) ? 'is-invalid' : '' ?>"
                             required>
                             <option value="">-- Pilih Lokasi --</option>
                             <?php foreach ($locations as $location): ?>
@@ -136,7 +136,7 @@
                     </div>
 
                     <!-- Brand -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Brand</label>
                         <input type="text"
                             name="brand"
@@ -145,7 +145,7 @@
                     </div>
 
                     <!-- Model -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Model</label>
                         <input type="text"
                             name="model"
@@ -154,7 +154,7 @@
                     </div>
 
                     <!-- Serial -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Serial Number</label>
                         <input type="text"
                             name="serial_number"
@@ -163,7 +163,7 @@
                     </div>
 
                     <!-- Tahun -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Tahun Perolehan</label>
                         <input type="number"
                             name="acquisition_year"
@@ -172,7 +172,7 @@
                     </div>
 
                     <!-- Harga -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Harga Perolehan</label>
                         <input type="number"
                             step="0.01"
@@ -182,10 +182,10 @@
                     </div>
 
                     <!-- Kondisi -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Kondisi</label>
                         <select name="condition_status"
-                            class="form-select <?= isset($errors['condition_status']) ? 'is-invalid' : '' ?>"
+                            class="form-control <?= isset($errors['condition_status']) ? 'is-invalid' : '' ?>"
                             required>
                             <option value="Baik" <?= old('condition_status', 'Baik') === 'Baik' ? 'selected' : '' ?>>Baik</option>
                             <option value="Rusak Ringan" <?= old('condition_status') === 'Rusak Ringan' ? 'selected' : '' ?>>Rusak Ringan</option>
@@ -194,10 +194,10 @@
                     </div>
 
                     <!-- Status -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Status</label>
                         <select name="asset_status"
-                            class="form-select <?= isset($errors['asset_status']) ? 'is-invalid' : '' ?>"
+                            class="form-control <?= isset($errors['asset_status']) ? 'is-invalid' : '' ?>"
                             required>
                             <option value="Aktif" <?= old('asset_status', 'Aktif') === 'Aktif' ? 'selected' : '' ?>>Aktif</option>
                             <option value="Dipinjam" <?= old('asset_status') === 'Dipinjam' ? 'selected' : '' ?>>Dipinjam</option>
@@ -207,7 +207,7 @@
                     </div>
 
                     <!-- Tanggal -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Tanggal Transaksi</label>
                         <input type="date"
                             name="transaction_date"
@@ -234,12 +234,12 @@
 
                 </div>
 
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn-solid theme-primary">
                     Konversi ke Aset
                 </button>
 
-                <a href="<?= base_url('stock-items/' . $item['id']) ?>"
-                    class="btn btn-secondary">
+                <a href="<?= base_url('stock-items/' . $item['public_id']) ?>"
+                    class="btn-solid theme-secondary">
                     Batal
                 </a>
 

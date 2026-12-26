@@ -6,24 +6,24 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3>Mutasi Aset</h3>
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Riwayat perpindahan barang.
             </p>
         </div>
 
         <div class="d-flex gap-2">
             <div class="dropdown">
-                <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                <button type="button" class="btn-outline theme-success" data-bs-toggle="menu">
                     Export
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><button type="button" class="dropdown-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
-                    <li><button type="button" class="dropdown-item" data-export-format="csv">CSV (.csv)</button></li>
+                <ul class="menu">
+                    <li><button type="button" class="menu-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
+                    <li><button type="button" class="menu-item" data-export-format="csv">CSV (.csv)</button></li>
                 </ul>
             </div>
             <button type="button"
-                class="btn btn-primary"
-                data-bs-toggle="modal"
+                class="btn-solid theme-primary"
+                data-bs-toggle="dialog"
                 data-bs-target="#mutasiModal">
             + Mutasi Aset
         </button>
@@ -31,13 +31,13 @@
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success">
+        <div class="alert theme-success">
             <?= esc(session()->getFlashdata('success')) ?>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger">
+        <div class="alert theme-danger">
             <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
@@ -81,12 +81,12 @@
                   action="<?= base_url('asset-mutations/store') ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Mutasi Aset</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Barang</label>
-                        <select name="asset_id" id="mutasiAsset" class="form-select" required>
+                        <select name="asset_id" id="mutasiAsset" class="form-control" required>
                             <option value="">-- Pilih Barang --</option>
                             <?php foreach ($assets as $asset): ?>
                                 <option value="<?= $asset['id'] ?>"
@@ -97,31 +97,31 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="alert alert-info py-2 mb-3" id="mutasiInfo" hidden>
+                    <div class="alert theme-info py-2 mb-3" id="mutasiInfo" hidden>
                         <strong id="mutasiAssetName"></strong><br>
-                        <small class="text-muted" id="mutasiAssetLocation"></small>
+                        <small class="fg-2" id="mutasiAssetLocation"></small>
                     </div>
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Lokasi Tujuan</label>
-                            <select name="to_location_id" id="mutasiToLocation" class="form-select" required>
+                            <select name="to_location_id" id="mutasiToLocation" class="form-control" required>
                                 <option value="">-- Pilih Lokasi --</option>
                                 <?php foreach ($locations as $location): ?>
                                     <option value="<?= $location['id'] ?>"><?= esc($location['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Unit Tujuan</label>
-                            <select name="to_unit_id" id="mutasiToUnit" class="form-select" required disabled>
+                            <select name="to_unit_id" id="mutasiToUnit" class="form-control" required disabled>
                                 <option value="">-- Pilih Lokasi Terlebih Dahulu --</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Tanggal Mutasi</label>
                             <input type="date" name="mutation_date" class="form-control" value="<?= date('Y-m-d') ?>" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Alasan</label>
                             <input type="text" name="reason" class="form-control">
                         </div>
@@ -132,8 +132,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Mutasi</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan Mutasi</button>
                 </div>
             </form>
         </div>
@@ -154,7 +154,7 @@
                 data: null,
                 render: function (data, type, row) {
                     return '<strong>' + Inventaris.esc(row.asset_name) + '</strong><br>' +
-                        '<small class="text-muted">' + Inventaris.esc(row.asset_code) + '</small>';
+                        '<small class="fg-2">' + Inventaris.esc(row.asset_code) + '</small>';
                 }
             },
             { data: 'from_location_name', render: function (data) { return Inventaris.esc(data || '-'); } },
@@ -217,7 +217,7 @@
         });
     });
 
-    document.getElementById('mutasiModal').addEventListener('hidden.bs.modal', resetMutasiForm);
+    document.getElementById('mutasiModal').addEventListener('hidden.bs.dialog', resetMutasiForm);
 })();
 </script>
 <?= view('layout/footer') ?>

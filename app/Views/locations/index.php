@@ -6,22 +6,22 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3>Lokasi</h3>
-            <p class="text-muted mb-0">Kelola lokasi penyimpanan barang inventaris.</p>
+            <p class="fg-2 mb-0">Kelola lokasi penyimpanan barang inventaris.</p>
         </div>
 
-        <button type="button" class="btn btn-primary" id="btnCreateLocation">
+        <button type="button" class="btn-solid theme-primary" id="btnCreateLocation">
             + Tambah Lokasi
         </button>
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success">
+        <div class="alert theme-success">
             <?= esc(session()->getFlashdata('success')) ?>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger">
+        <div class="alert theme-danger">
             <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
@@ -55,7 +55,7 @@
  */
 $unitChecks = function (string $prefix) use ($units) {
     if (empty($units)) {
-        echo '<div class="text-muted">Belum ada unit.</div>';
+        echo '<div class="fg-2">Belum ada unit.</div>';
         return;
     }
     foreach ($units as $unit):
@@ -80,26 +80,26 @@ $unitChecks = function (string $prefix) use ($units) {
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Tambah Lokasi</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Nama Lokasi</label>
                             <input type="text" name="name" class="form-control"
                                    placeholder="Contoh: Ruang IT" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Gedung</label>
                             <input type="text" name="building" class="form-control"
                                    placeholder="Contoh: Gedung Utama">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Lantai</label>
                             <input type="text" name="floor" class="form-control"
                                    placeholder="Contoh: Lantai 2">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Ruangan</label>
                             <input type="text" name="room" class="form-control"
                                    placeholder="Contoh: Ruang 204">
@@ -118,8 +118,8 @@ $unitChecks = function (string $prefix) use ($units) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -133,23 +133,23 @@ $unitChecks = function (string $prefix) use ($units) {
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Edit Lokasi</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Nama Lokasi</label>
                             <input type="text" name="name" class="form-control" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Gedung</label>
                             <input type="text" name="building" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Lantai</label>
                             <input type="text" name="floor" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Ruangan</label>
                             <input type="text" name="room" class="form-control">
                         </div>
@@ -173,8 +173,8 @@ $unitChecks = function (string $prefix) use ($units) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -186,11 +186,11 @@ $unitChecks = function (string $prefix) use ($units) {
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Detail Lokasi</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-3 mb-3">
-                    <div class="col-md-4">
+                    <div class="md:col-4">
                         <div class="card shadow-sm h-100">
                             <div class="card-header">
                                 <strong>Foto Lokasi</strong>
@@ -201,7 +201,7 @@ $unitChecks = function (string $prefix) use ($units) {
                                      class="img-fluid rounded mb-3 d-none"
                                      style="max-height: 220px; width: 100%; object-fit: cover;">
 
-                                <div id="detailLocationPhotoEmpty" class="text-muted small mb-3 text-center">
+                                <div id="detailLocationPhotoEmpty" class="fg-2 small mb-3 text-center">
                                     Belum ada foto lokasi.
                                 </div>
 
@@ -209,10 +209,10 @@ $unitChecks = function (string $prefix) use ($units) {
                                     <button type="button" class="btn btn-sm btn-primary" id="detailLocationPhotoUpload">
                                         Unggah Foto
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="detailLocationPhotoCamera">
+                                    <button type="button" class="btn btn-sm btn-outline theme-secondary" id="detailLocationPhotoCamera">
                                         <i class="bi bi-camera"></i> Ambil dari Kamera
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-outline-danger d-none" id="detailLocationPhotoDelete">
+                                    <button type="button" class="btn btn-sm btn-outline theme-danger d-none" id="detailLocationPhotoDelete">
                                         Hapus Foto
                                     </button>
                                 </div>
@@ -249,30 +249,30 @@ $unitChecks = function (string $prefix) use ($units) {
                         </div>
                     </div>
 
-                    <div class="col-md-8">
+                    <div class="md:col-8">
                         <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label text-muted small">Nama Lokasi</label>
+                            <div class="md:col-4">
+                                <label class="form-label fg-2 small">Nama Lokasi</label>
                                 <div class="fw-semibold" id="detailLocationName">-</div>
                             </div>
-                            <div class="col-md-2">
-                                <label class="form-label text-muted small">Gedung</label>
+                            <div class="md:col-2">
+                                <label class="form-label fg-2 small">Gedung</label>
                                 <div id="detailLocationBuilding">-</div>
                             </div>
-                            <div class="col-md-2">
-                                <label class="form-label text-muted small">Lantai</label>
+                            <div class="md:col-2">
+                                <label class="form-label fg-2 small">Lantai</label>
                                 <div id="detailLocationFloor">-</div>
                             </div>
-                            <div class="col-md-2">
-                                <label class="form-label text-muted small">Ruangan</label>
+                            <div class="md:col-2">
+                                <label class="form-label fg-2 small">Ruangan</label>
                                 <div id="detailLocationRoom">-</div>
                             </div>
-                            <div class="col-md-2">
-                                <label class="form-label text-muted small">Status</label>
+                            <div class="md:col-2">
+                                <label class="form-label fg-2 small">Status</label>
                                 <div id="detailLocationStatus">-</div>
                             </div>
                             <div class="col-12">
-                                <label class="form-label text-muted small">Deskripsi</label>
+                                <label class="form-label fg-2 small">Deskripsi</label>
                                 <div id="detailLocationDescription">-</div>
                             </div>
                         </div>
@@ -280,24 +280,24 @@ $unitChecks = function (string $prefix) use ($units) {
                 </div>
 
                 <div class="row g-3 mb-3">
-                    <div class="col-md-6">
+                    <div class="md:col-6">
                         <div class="card shadow-sm h-100">
                             <div class="card-body">
-                                <div class="text-muted small">Aset di Lokasi</div>
+                                <div class="fg-2 small">Aset di Lokasi</div>
                                 <div class="d-flex align-items-baseline gap-2">
-                                    <div class="fs-3 fw-semibold" id="detailLocationAssetCount">0</div>
-                                    <div class="text-muted">aset</div>
+                                    <div class="text-3xl fw-semibold" id="detailLocationAssetCount">0</div>
+                                    <div class="fg-2">aset</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="md:col-6">
                         <div class="card shadow-sm h-100">
                             <div class="card-body">
-                                <div class="text-muted small">Barang Stok di Lokasi</div>
+                                <div class="fg-2 small">Barang Stok di Lokasi</div>
                                 <div class="d-flex align-items-baseline gap-2">
-                                    <div class="fs-3 fw-semibold" id="detailLocationStockCount">0</div>
-                                    <div class="text-muted">jenis</div>
+                                    <div class="text-3xl fw-semibold" id="detailLocationStockCount">0</div>
+                                    <div class="fg-2">jenis</div>
                                 </div>
                             </div>
                         </div>
@@ -315,8 +315,8 @@ $unitChecks = function (string $prefix) use ($units) {
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                <button type="button" class="btn btn-warning" id="detailLocationEdit">Edit</button>
+                <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Tutup</button>
+                <button type="button" class="btn-solid theme-warning" id="detailLocationEdit">Edit</button>
             </div>
         </div>
     </div>
@@ -336,7 +336,7 @@ $unitChecks = function (string $prefix) use ($units) {
 
     function photoThumb(row) {
         if (!row.image_id) {
-            return '<span class="text-muted small">-</span>';
+            return '<span class="fg-2 small">-</span>';
         }
 
         return '<img src="' + Inventaris.esc(baseUrl + 'locations/images/' + row.image_id) + '"'
@@ -388,8 +388,8 @@ $unitChecks = function (string $prefix) use ($units) {
                 orderable: false,
                 searchable: false,
                 render: function (d, type, row) {
-                    return '<button type="button" class="btn btn-outline-primary btn-sm btn-detail" data-id="' + row.id + '">Detail</button> ' +
-                        '<button type="button" class="btn btn-warning btn-sm btn-edit" data-id="' + row.id + '">Edit</button>';
+                    return '<button type="button" class="btn-outline theme-primary btn-sm btn-detail" data-id="' + row.id + '">Detail</button> ' +
+                        '<button type="button" class="btn-solid theme-warning btn-sm btn-edit" data-id="' + row.id + '">Edit</button>';
                 }
             }
         ]
@@ -474,7 +474,7 @@ $unitChecks = function (string $prefix) use ($units) {
         var units = row.units || [];
         document.getElementById('detailLocationUnitCount').textContent = units.length + ' unit';
         document.getElementById('detailLocationUnits').innerHTML = units.length === 0
-            ? '<div class="text-muted">Belum ada unit yang menangani lokasi ini.</div>'
+            ? '<div class="fg-2">Belum ada unit yang menangani lokasi ini.</div>'
             : '<div class="table-responsive"><table class="table table-bordered table-hover mb-0">' +
               '<thead><tr><th>Kode</th><th>Unit / Departemen</th></tr></thead><tbody>' +
               units.map(function (u) {
@@ -628,7 +628,7 @@ $unitChecks = function (string $prefix) use ($units) {
     // Hentikan kamera saat modal detail ditutup.
     var detailModalEl = document.getElementById('detailLocationModal');
     if (detailModalEl) {
-        detailModalEl.addEventListener('hidden.bs.modal', stopLocationCamera);
+        detailModalEl.addEventListener('hidden.bs.dialog', stopLocationCamera);
     }
 
     photoUploadBtn.addEventListener('click', function () {

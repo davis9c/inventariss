@@ -1,5 +1,6 @@
 <?php
 
+use App\Libraries\PublicId;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -125,6 +126,12 @@ final class UiAjaxTest extends CIUnitTestCase
 
     private function insert(string $table, array $data): int
     {
+        if ($table === 'assets') {
+            $data['public_id'] = PublicId::asset();
+        } elseif ($table === 'stock_items') {
+            $data['public_id'] = PublicId::stockItem();
+        }
+
         $db = db_connect();
         $db->table($table)->insert($data);
         $id = (int) $db->insertID();
@@ -290,6 +297,23 @@ final class UiAjaxTest extends CIUnitTestCase
         $this->assertLessThanOrEqual(25, count($json['data']));
         $this->assertArrayHasKey('asset_code', $json['data'][0]);
         $this->assertArrayHasKey('id', $json['data'][0]);
+        $this->assertArrayHasKey('public_id', $json['data'][0]);
+    }
+
+    public function testAssetDetailUsesOpaquePublicId(): void
+    {
+        $assetId = $this->ids['assets'][0];
+        $asset = db_connect()->table('assets')
+            ->select('public_id')
+            ->where('id', $assetId)
+            ->get()
+            ->getRowArray();
+
+        $this->assertMatchesRegularExpression('/^a[a-f0-9]{32}$/', $asset['public_id']);
+        $this->get('/assets/' . $assetId)->assertRedirectTo('/assets/' . $asset['public_id']);
+
+        $this->get('/assets/' . $asset['public_id'])->assertStatus(200);
+        $this->get('/assets/' . $assetId . '?format=json')->assertStatus(200);
     }
 
     public function testAssetsIndexJsonSearchFilters(): void
@@ -321,6 +345,7 @@ final class UiAjaxTest extends CIUnitTestCase
 
         $row = db_connect()->table('assets')->where('id', $json['data']['id'])->get()->getRowArray();
         $this->assertSame('TEST-ASET-BARU-NAMA', $row['name']);
+        $this->assertMatchesRegularExpression('/^a[a-f0-9]{32}$/', $row['public_id']);
     }
 
     public function testAssetStoreAjaxValidationErrors(): void
@@ -348,6 +373,23 @@ final class UiAjaxTest extends CIUnitTestCase
         $this->assertGreaterThanOrEqual(1, $json['recordsTotal']);
         $this->assertArrayHasKey('item_code', $json['data'][0]);
         $this->assertArrayHasKey('quantity', $json['data'][0]);
+        $this->assertArrayHasKey('public_id', $json['data'][0]);
+    }
+
+    public function testStockItemDetailUsesOpaquePublicId(): void
+    {
+        $itemId = $this->ids['stock_items'][0];
+        $item = db_connect()->table('stock_items')
+            ->select('public_id')
+            ->where('id', $itemId)
+            ->get()
+            ->getRowArray();
+
+        $this->assertMatchesRegularExpression('/^s[a-f0-9]{32}$/', $item['public_id']);
+        $this->get('/stock-items/' . $itemId)->assertRedirectTo('/stock-items/' . $item['public_id']);
+
+        $this->get('/stock-items/' . $item['public_id'])->assertStatus(200);
+        $this->get('/stock-items/' . $itemId . '?format=json')->assertStatus(200);
     }
 
     public function testLocationDetailDataReturnsSummaryCounts(): void
@@ -718,8 +760,12 @@ final class UiAjaxTest extends CIUnitTestCase
     {
         $itemId     = $this->ids['stock_items'][0];
         $locationId = $this->ids['locations'][0];
+        $publicId   = db_connect()->table('stock_items')
+            ->where('id', $itemId)
+            ->get()
+            ->getRow('public_id');
 
-        $result = $this->get('/stock-items/' . $itemId);
+        $result = $this->get('/stock-items/' . $publicId);
 
         $this->assertStatus($result, 200);
 
@@ -763,6 +809,7 @@ final class UiAjaxTest extends CIUnitTestCase
 
         $row = db_connect()->table('stock_items')->where('id', $json['data']['id'])->get()->getRowArray();
         $this->assertSame('TEST-STK-BARU-NAMA', $row['name']);
+        $this->assertMatchesRegularExpression('/^s[a-f0-9]{32}$/', $row['public_id']);
 
         $this->ids['stock_items'][] = $row['id'];
     }
@@ -1109,7 +1156,13 @@ final class UiAjaxTest extends CIUnitTestCase
 
     public function testNonAjaxStockInRedirects(): void
     {
-        $result = $this->post('/stock-items/stock-in/' . $this->ids['stock_items'][0], [
+        $itemId   = $this->ids['stock_items'][0];
+        $publicId = db_connect()->table('stock_items')
+            ->where('id', $itemId)
+            ->get()
+            ->getRow('public_id');
+
+        $result = $this->post('/stock-items/stock-in/' . $itemId, [
             'quantity'         => 1,
             'transaction_date' => date('Y-m-d'),
         ]);
@@ -1117,7 +1170,7 @@ final class UiAjaxTest extends CIUnitTestCase
         $this->assertStatus($result, 302);
         $result->assertHeader(
             'Location',
-            base_url('stock-items/' . $this->ids['stock_items'][0])
+            base_url('stock-items/' . $publicId)
         );
     }
 

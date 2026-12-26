@@ -8,22 +8,22 @@
         <div>
             <h3>Stock Opname</h3>
 
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Pemeriksaan fisik barang inventaris.
             </p>
         </div>
 
         <div class="d-flex gap-2">
             <div class="dropdown">
-                <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                <button type="button" class="btn-outline theme-success" data-bs-toggle="menu">
                     Export
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><button type="button" class="dropdown-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
-                    <li><button type="button" class="dropdown-item" data-export-format="csv">CSV (.csv)</button></li>
+                <ul class="menu">
+                    <li><button type="button" class="menu-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
+                    <li><button type="button" class="menu-item" data-export-format="csv">CSV (.csv)</button></li>
                 </ul>
             </div>
-            <button type="button" class="btn btn-primary" id="btnCreateOpname">
+            <button type="button" class="btn-solid theme-primary" id="btnCreateOpname">
             + Buat Stock Opname
         </button>
         </div>
@@ -32,7 +32,7 @@
 
     <?php if (session()->getFlashdata('success')): ?>
 
-        <div class="alert alert-success">
+        <div class="alert theme-success">
             <?= esc(session()->getFlashdata('success')) ?>
         </div>
 
@@ -40,7 +40,7 @@
 
     <?php if (session()->getFlashdata('error')): ?>
 
-        <div class="alert alert-danger">
+        <div class="alert theme-danger">
             <?= esc(session()->getFlashdata('error')) ?>
         </div>
 
@@ -84,7 +84,7 @@
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Buat Stock Opname</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -94,7 +94,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Lokasi</label>
-                        <select name="location_id" class="form-select">
+                        <select name="location_id" class="form-control">
                             <option value="">-- Semua Lokasi --</option>
                             <?php foreach ($locations as $location): ?>
                                 <option value="<?= (int) $location['id'] ?>">
@@ -102,15 +102,15 @@
                                 </option>
                             <?php endforeach; ?>
                         </select>
-                        <small class="text-muted">Kosongkan jika ingin memeriksa seluruh lokasi.</small>
+                        <small class="fg-2">Kosongkan jika ingin memeriksa seluruh lokasi.</small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Jenis Stok Opname</label>
-                        <select name="opname_type" class="form-select" required>
+                        <select name="opname_type" class="form-control" required>
                             <option value="Aset">Stok Opname Barang Aset</option>
                             <option value="Stok">Stok Opname Barang Stok</option>
                         </select>
-                        <small class="text-muted">Pilih salah satu; barang aset dan barang stok tidak dicampur.</small>
+                        <small class="fg-2">Pilih salah satu; barang aset dan barang stok tidak dicampur.</small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Catatan</label>
@@ -118,8 +118,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Mulai Stock Opname</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Mulai Stock Opname</button>
                 </div>
             </form>
         </div>
@@ -137,7 +137,7 @@
     function statusBadge(value) {
         if (value === 'Selesai') return '<span class="badge bg-success">Selesai</span>';
         if (value === 'Dibatalkan') return '<span class="badge bg-secondary">Dibatalkan</span>';
-        return '<span class="badge bg-warning text-dark">Draft</span>';
+        return '<span class="badge bg-warning fg-1">Draft</span>';
     }
 
     function locationHtml(row) {
@@ -145,7 +145,7 @@
             return [Inventaris.esc(row.location_name), Inventaris.esc(row.building), Inventaris.esc(row.room)]
                 .filter(function (v) { return v; }).join(' - ');
         }
-        return '<span class="text-muted">Semua lokasi</span>';
+        return '<span class="fg-2">Semua lokasi</span>';
     }
 
     var dt = Inventaris.datatable('#tabel-opname', {

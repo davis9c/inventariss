@@ -309,7 +309,7 @@ class StockItem extends BaseController
                 );
         }
 
-        return redirect()->to('/stock-items?edit=' . (int) $id);
+        return redirect()->to('/stock-items?edit=' . $item['public_id']);
     }
 
     public function update($id)
@@ -398,6 +398,15 @@ class StockItem extends BaseController
             ->find($id);
     }
 
+    private function findStockItemRouteRecord(string $routeId): ?array
+    {
+        $query = $this->itemModel->select('id, public_id');
+
+        return ctype_digit($routeId)
+            ? $query->find((int) $routeId)
+            : $query->where('public_id', $routeId)->first();
+    }
+
     private function stockItemHistory($id): array
     {
         $transactions = $this->transactionModel
@@ -441,6 +450,22 @@ class StockItem extends BaseController
 
     public function show($id)
     {
+        $requestedId = (string) $id;
+        $routeRecord = $this->findStockItemRouteRecord($requestedId);
+
+        if (!$routeRecord) {
+            if ($this->request->getGet('format') === 'json') {
+                return $this->respondError('Barang stok tidak ditemukan.', 404);
+            }
+
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        if (ctype_digit($requestedId) && $this->request->getGet('format') !== 'json') {
+            return redirect()->to('/stock-items/' . $routeRecord['public_id']);
+        }
+
+        $id = (int) $routeRecord['id'];
         $item = $this->findStockItemDetail($id);
 
         if (!$item) {
@@ -452,7 +477,7 @@ class StockItem extends BaseController
         }
 
         // Satu barang stok sebagai JSON, untuk mengisi modal edit dari
-        // ?edit=<id>. Penjagaan akses lokasi tetap berlaku.
+        // ?edit=<public_id>. Penjagaan akses lokasi tetap berlaku.
         if ($this->request->getGet('format') === 'json') {
             if (!can_access_location($item['location_id'])) {
                 return $this->respondError(
@@ -528,6 +553,18 @@ class StockItem extends BaseController
      */
     public function report($id)
     {
+        $requestedId = (string) $id;
+        $routeRecord = $this->findStockItemRouteRecord($requestedId);
+
+        if (!$routeRecord) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        if (ctype_digit($requestedId)) {
+            return redirect()->to('/stock-items/' . $routeRecord['public_id'] . '/report');
+        }
+
+        $id = (int) $routeRecord['id'];
         $item = $this->findStockItemDetail($id);
 
         if (! $item) {
@@ -706,7 +743,7 @@ class StockItem extends BaseController
         }
 
         return redirect()
-            ->to('/stock-items/' . $id)
+            ->to('/stock-items/' . $item['public_id'])
             ->with('success', 'Stok masuk berhasil dicatat.');
     }
 
@@ -845,7 +882,7 @@ class StockItem extends BaseController
         }
 
         return redirect()
-            ->to('/stock-items/' . $id)
+            ->to('/stock-items/' . $item['public_id'])
             ->with('success', 'Stok keluar berhasil dicatat.');
     }
 
@@ -960,7 +997,7 @@ class StockItem extends BaseController
             }
 
             return redirect()
-                ->to('/stock-items/' . $id)
+                ->to('/stock-items/' . $item['public_id'])
                 ->with('success', $message);
         }
 
@@ -1025,7 +1062,7 @@ class StockItem extends BaseController
         }
 
         return redirect()
-            ->to('/stock-items/' . $id)
+            ->to('/stock-items/' . $item['public_id'])
             ->with('success', 'Stok berhasil dipindahkan ke lokasi tujuan.');
     }
 
@@ -1181,7 +1218,7 @@ class StockItem extends BaseController
         }
 
         return redirect()
-            ->to('/stock-items/' . $id)
+            ->to('/stock-items/' . $item['public_id'])
             ->with('success', 'Penyesuaian stok berhasil dicatat.');
     }
 

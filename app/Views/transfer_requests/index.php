@@ -5,18 +5,18 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h3>Permintaan Mutasi</h3>
-            <p class="text-muted mb-0">Mutasi ke luar tanggung jawab dan permintaan barang antar lokasi.</p>
+            <p class="fg-2 mb-0">Mutasi ke luar tanggung jawab dan permintaan barang antar lokasi.</p>
         </div>
-        <a href="<?= base_url('transfer-requests/create') ?>" class="btn btn-primary">
+        <a href="<?= base_url('transfer-requests/create') ?>" class="btn-solid theme-primary">
             <i class="bi bi-plus-lg me-1"></i>Buat Permintaan
         </a>
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success"><?= esc(session()->getFlashdata('success')) ?></div>
+        <div class="alert theme-success"><?= esc(session()->getFlashdata('success')) ?></div>
     <?php endif; ?>
     <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div>
+        <div class="alert theme-danger"><?= esc(session()->getFlashdata('error')) ?></div>
     <?php endif; ?>
 
     <!-- MASUK -->
@@ -40,7 +40,7 @@
                     </thead>
                     <tbody>
                         <?php if (empty($incoming)): ?>
-                            <tr><td colspan="8" class="text-center text-muted">Tidak ada permintaan masuk.</td></tr>
+                            <tr><td colspan="8" class="text-center fg-2">Tidak ada permintaan masuk.</td></tr>
                         <?php endif; ?>
                         <?php foreach ($incoming as $r): ?>
                             <tr>
@@ -57,14 +57,14 @@
                                 <td><?= esc($r['requester_name']) ?></td>
                                 <td>
                                     <?php if (!empty($r['evidence_path'])): ?>
-                                        <a href="<?= base_url('transfer-requests/evidence/' . $r['id']) ?>" target="_blank" class="btn btn-sm btn-outline-secondary">Lihat</a>
+                                        <a href="<?= base_url('transfer-requests/evidence/' . $r['id']) ?>" target="_blank" class="btn btn-sm btn-outline theme-secondary">Lihat</a>
                                     <?php else: ?>
-                                        <span class="text-muted small">-</span>
+                                        <span class="fg-2 small">-</span>
                                     <?php endif; ?>
                                     <form method="post" action="<?= base_url('transfer-requests/evidence/' . $r['id']) ?>" enctype="multipart/form-data" class="d-inline">
                                         <?= csrf_field() ?>
                                         <input type="file" name="evidence" class="d-none" onchange="this.form.submit()" accept="image/*,application/pdf">
-                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="this.previousElementSibling.click()">Unggah</button>
+                                        <button type="button" class="btn btn-sm btn-outline theme-primary" onclick="this.previousElementSibling.click()">Unggah</button>
                                     </form>
                                 </td>
                                 <td>
@@ -100,7 +100,7 @@
                     </thead>
                     <tbody>
                         <?php if (empty($outgoing)): ?>
-                            <tr><td colspan="8" class="text-center text-muted">Tidak ada permintaan keluar.</td></tr>
+                            <tr><td colspan="8" class="text-center fg-2">Tidak ada permintaan keluar.</td></tr>
                         <?php endif; ?>
                         <?php foreach ($outgoing as $r): ?>
                             <tr>
@@ -116,17 +116,17 @@
                                 <td><?= esc($r['quantity']) ?></td>
                                 <td>
                                     <?php if (!empty($r['evidence_path'])): ?>
-                                        <a href="<?= base_url('transfer-requests/evidence/' . $r['id']) ?>" target="_blank" class="btn btn-sm btn-outline-secondary">Lihat</a>
+                                        <a href="<?= base_url('transfer-requests/evidence/' . $r['id']) ?>" target="_blank" class="btn btn-sm btn-outline theme-secondary">Lihat</a>
                                     <?php else: ?>
-                                        <span class="text-muted small">-</span>
+                                        <span class="fg-2 small">-</span>
                                     <?php endif; ?>
                                 </td>
                                 <td><?= esc($r['status']) ?></td>
                                 <td>
                                     <?php if ($r['status'] === 'Pending'): ?>
-                                        <button class="btn btn-sm btn-outline-danger btn-cancel" data-id="<?= $r['id'] ?>">Batalkan</button>
+                                        <button class="btn btn-sm btn-outline theme-danger btn-cancel" data-id="<?= $r['id'] ?>">Batalkan</button>
                                     <?php else: ?>
-                                        <span class="text-muted small">-</span>
+                                        <span class="fg-2 small">-</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>

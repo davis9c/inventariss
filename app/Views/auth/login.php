@@ -7,25 +7,25 @@
     <?= view('layout/theme_init') ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"
         integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
         crossorigin="anonymous">
 </head>
-<body class="bg-body-tertiary">
+<body class="bg-2">
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-xl-5 col-lg-6 col-md-7">
+            <div class="xl:col-5 lg:col-6 md:col-7">
                 <div class="card border-0 shadow my-5">
                     <div class="card-body p-0">
                         <div class="p-5">
                             <div class="text-center">
-                                <i class="bi bi-box-seam fs-1 text-primary mb-3"></i>
+                                <i class="bi bi-box-seam text-5xl fg-primary mb-3"></i>
                                 <h1 class="h4 mb-2">Selamat Datang</h1>
-                                <p class="mb-4 text-body-secondary">Sistem Inventaris</p>
+                                <p class="mb-4 fg-2">Sistem Inventaris</p>
                             </div>
 
                             <?php if (session()->getFlashdata('error')): ?>
-                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <div class="alert theme-danger fade show" role="alert">
                                     <?= esc(session()->getFlashdata('error')) ?>
                                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                                 </div>
@@ -41,7 +41,7 @@
                                     <input type="password" name="password" class="form-control form-control-lg"
                                         placeholder="Password" required>
                                 </div>
-                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <button type="submit" class="btn-solid theme-primary btn-lg w-100">
                                     Login
                                 </button>
                             </form>
@@ -51,8 +51,6 @@
             </div>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-        crossorigin="anonymous"></script>
+    <script src="<?= base_url('js/inventaris.js') ?>?v=<?= filemtime(FCPATH . 'js/inventaris.js') ?>"></script>
 </body>
 </html>

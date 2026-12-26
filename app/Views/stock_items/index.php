@@ -17,41 +17,41 @@ foreach ($locations as $location) {
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3>Barang Stok</h3>
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Kelola barang non-identitas beserta stoknya.
             </p>
         </div>
 
         <div class="d-flex gap-2">
             <div class="dropdown">
-                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                <button type="button" class="btn-outline theme-secondary" data-bs-toggle="menu">
                     Lokasi: <?= esc($selectedLocationName) ?>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
+                <ul class="menu">
                     <li>
-                        <a class="dropdown-item<?= $locationId === null ? ' active' : '' ?>"
+                        <a class="menu-item<?= $locationId === null ? ' active' : '' ?>"
                            href="<?= base_url('stock-items') ?>">Semua Lokasi</a>
                     </li>
                     <?php foreach ($locations as $location): ?>
                         <li>
-                            <a class="dropdown-item<?= $locationId === (int) $location['id'] ? ' active' : '' ?>"
+                            <a class="menu-item<?= $locationId === (int) $location['id'] ? ' active' : '' ?>"
                                href="<?= base_url('stock-items?location_id=' . $location['id']) ?>"><?= esc($location['name']) ?></a>
                         </li>
                     <?php endforeach; ?>
                 </ul>
             </div>
             <div class="dropdown">
-                <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                <button type="button" class="btn-outline theme-success" data-bs-toggle="menu">
                     Export
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><button type="button" class="dropdown-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
-                    <li><button type="button" class="dropdown-item" data-export-format="csv">CSV (.csv)</button></li>
+                <ul class="menu">
+                    <li><button type="button" class="menu-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
+                    <li><button type="button" class="menu-item" data-export-format="csv">CSV (.csv)</button></li>
                 </ul>
             </div>
             <button type="button"
-                class="btn btn-primary"
-                data-bs-toggle="modal"
+                class="btn-solid theme-primary"
+                data-bs-toggle="dialog"
                 data-bs-target="#createStockModal">
             + Tambah Barang Stok
         </button>
@@ -59,13 +59,13 @@ foreach ($locations as $location) {
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success">
+        <div class="alert theme-success">
             <?= esc(session()->getFlashdata('success')) ?>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger">
+        <div class="alert theme-danger">
             <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
@@ -109,7 +109,7 @@ foreach ($locations as $location) {
             <form id="createStockForm" method="post" action="<?= base_url('stock-items/store') ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Tambah Barang Stok</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -122,7 +122,7 @@ foreach ($locations as $location) {
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Kategori</label>
-                        <select name="category_id" class="form-select" required>
+                        <select name="category_id" class="form-control" required>
                             <?php foreach ($categories as $category): ?>
                                 <option value="<?= $category['id'] ?>"><?= esc($category['name']) ?></option>
                             <?php endforeach; ?>
@@ -130,7 +130,7 @@ foreach ($locations as $location) {
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Unit / Departemen</label>
-                        <select name="unit_id" class="form-select" required>
+                        <select name="unit_id" class="form-control" required>
                             <?php foreach ($units as $unit): ?>
                                 <option value="<?= $unit['id'] ?>"><?= esc($unit['name']) ?></option>
                             <?php endforeach; ?>
@@ -138,7 +138,7 @@ foreach ($locations as $location) {
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Lokasi</label>
-                        <select name="location_id" class="form-select" required>
+                        <select name="location_id" class="form-control" required>
                             <?php foreach ($locations as $location): ?>
                                 <option value="<?= $location['id'] ?>"><?= esc($location['name']) ?></option>
                             <?php endforeach; ?>
@@ -154,8 +154,8 @@ foreach ($locations as $location) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -169,7 +169,7 @@ foreach ($locations as $location) {
             <form id="editStockForm" method="post" class="needs-validation" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title">Edit Barang Stok</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -182,7 +182,7 @@ foreach ($locations as $location) {
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Kategori</label>
-                        <select name="category_id" class="form-select" required>
+                        <select name="category_id" class="form-control" required>
                             <?php foreach ($categories as $category): ?>
                                 <option value="<?= $category['id'] ?>"><?= esc($category['name']) ?></option>
                             <?php endforeach; ?>
@@ -190,7 +190,7 @@ foreach ($locations as $location) {
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Unit / Departemen</label>
-                        <select name="unit_id" class="form-select" required>
+                        <select name="unit_id" class="form-control" required>
                             <?php foreach ($units as $unit): ?>
                                 <option value="<?= $unit['id'] ?>"><?= esc($unit['name']) ?></option>
                             <?php endforeach; ?>
@@ -198,7 +198,7 @@ foreach ($locations as $location) {
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Lokasi</label>
-                        <select name="location_id" class="form-select" disabled>
+                        <select name="location_id" class="form-control" disabled>
                             <?php foreach ($locations as $location): ?>
                                 <option value="<?= $location['id'] ?>"><?= esc($location['name']) ?></option>
                             <?php endforeach; ?>
@@ -219,8 +219,8 @@ foreach ($locations as $location) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -234,10 +234,10 @@ foreach ($locations as $location) {
             <form id="stockInForm" method="post" class="needs-validation" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title">Stok Masuk</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-info py-2 mb-3" id="stockInInfo"></div>
+                    <div class="alert theme-info py-2 mb-3" id="stockInInfo"></div>
                     <div class="mb-3">
                         <label class="form-label">Jumlah</label>
                         <input type="number" name="quantity" min="1" class="form-control" required>
@@ -252,8 +252,8 @@ foreach ($locations as $location) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-success">Simpan</button>
                 </div>
             </form>
         </div>
@@ -267,10 +267,10 @@ foreach ($locations as $location) {
             <form id="stockOutForm" method="post" class="needs-validation" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title">Stok Keluar</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-info py-2 mb-3" id="stockOutInfo"></div>
+                    <div class="alert theme-info py-2 mb-3" id="stockOutInfo"></div>
                     <div class="mb-3">
                         <label class="form-label">Jumlah</label>
                         <input type="number" name="quantity" min="1" class="form-control" required>
@@ -285,8 +285,8 @@ foreach ($locations as $location) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-danger">Simpan</button>
                 </div>
             </form>
         </div>
@@ -314,9 +314,9 @@ foreach ($locations as $location) {
     }
 
     function actionHtml(row) {
-        var detailUrl = Inventaris.baseUrl + 'stock-items/' + row.id;
+        var detailUrl = Inventaris.baseUrl + 'stock-items/' + row.public_id;
         var buttons =
-            '<a href="' + detailUrl + '" class="btn btn-sm btn-outline-primary">Detail</a> ' +
+            '<a href="' + detailUrl + '" class="btn btn-sm btn-outline theme-primary">Detail</a> ' +
             '<button type="button" class="btn btn-sm btn-warning btn-edit-stock" data-id="' + row.id + '">Edit</button> ' +
             '<button type="button" class="btn btn-sm btn-success btn-stock-in" data-id="' + row.id + '" data-name="' + Inventaris.esc(row.name) + '" data-satuan="' + Inventaris.esc(row.satuan) + '">+ Masuk</button> ' +
             '<button type="button" class="btn btn-sm btn-danger btn-stock-out" data-id="' + row.id + '" data-name="' + Inventaris.esc(row.name) + '" data-satuan="' + Inventaris.esc(row.satuan) + '" data-qty="' + row.quantity + '">- Keluar</button>';
@@ -336,7 +336,7 @@ foreach ($locations as $location) {
     // Bootstrap tidak punya utility object-fit.
     function thumbHtml(row) {
         if (!row.image_id) {
-            return '<span class="text-muted small">-</span>';
+            return '<span class="fg-2 small">-</span>';
         }
 
         return '<img src="' + Inventaris.esc(Inventaris.baseUrl
@@ -392,7 +392,7 @@ foreach ($locations as $location) {
         else editModal.show();
     }
 
-    // Dipakai untuk ?edit=<id>, ketika baris tidak ada di tabel.
+    // Dipakai untuk ?edit=<public_id>, ketika baris tidak ada di tabel.
     // show()?format=json juga menjaga agar barang di lokasi yang tidak
     // boleh diakses tidak pernah terisi ke modal.
     function openEditById(id) {
@@ -428,7 +428,7 @@ foreach ($locations as $location) {
             inForm.action = Inventaris.baseUrl + 'stock-items/stock-in/' + btn.getAttribute('data-id');
             document.getElementById('stockInInfo').innerHTML =
                 '<strong>' + Inventaris.esc(btn.getAttribute('data-name')) + '</strong><br>' +
-                '<small class="text-muted">Satuan: ' + Inventaris.esc(btn.getAttribute('data-satuan')) + '</small>';
+                '<small class="fg-2">Satuan: ' + Inventaris.esc(btn.getAttribute('data-satuan')) + '</small>';
             if (!inModal) inModal = Inventaris.openModal('stockInModal');
             else inModal.show();
             return;
@@ -439,7 +439,7 @@ foreach ($locations as $location) {
             outForm.action = Inventaris.baseUrl + 'stock-items/stock-out/' + btn.getAttribute('data-id');
             document.getElementById('stockOutInfo').innerHTML =
                 '<strong>' + Inventaris.esc(btn.getAttribute('data-name')) + '</strong><br>' +
-                '<small class="text-muted">Satuan: ' + Inventaris.esc(btn.getAttribute('data-satuan')) +
+                '<small class="fg-2">Satuan: ' + Inventaris.esc(btn.getAttribute('data-satuan')) +
                 ' | Stok: ' + Inventaris.esc(btn.getAttribute('data-qty')) + '</small>';
             if (!outModal) outModal = Inventaris.openModal('stockOutModal');
             else outModal.show();
@@ -538,7 +538,7 @@ foreach ($locations as $location) {
     });
 
     // Deep link dari /stock-items/create dan /stock-items/edit/<id> yang
-    // diarahkan ke /stock-items?create=1 dan /stock-items?edit=<id>.
+    // diarahkan ke /stock-items?create=1 dan /stock-items?edit=<public_id>.
     var params = new URLSearchParams(window.location.search);
     var wantCreate = params.get('create') === '1';
     var wantEdit = params.get('edit');

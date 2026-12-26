@@ -6,7 +6,7 @@
     <div class="mb-4">
         <h3>Dashboard Inventaris</h3>
 
-        <p class="text-muted mb-0">
+        <p class="fg-2 mb-0">
             Ringkasan kondisi dan jumlah barang inventaris.
         </p>
     </div>
@@ -14,37 +14,37 @@
     <!-- Statistik Utama -->
     <div class="row g-3 mb-4">
 
-        <div class="col-md-3">
+        <div class="md:col-3">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <h6 class="text-muted">Total Aset</h6>
+                    <h6 class="fg-2">Total Aset</h6>
                     <h2><?= esc($totalAssets) ?></h2>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="md:col-3">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <h6 class="text-muted">Aset Digunakan</h6>
+                    <h6 class="fg-2">Aset Digunakan</h6>
                     <h2><?= esc($usedAssets) ?></h2>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="md:col-3">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <h6 class="text-muted">Tidak Digunakan</h6>
+                    <h6 class="fg-2">Tidak Digunakan</h6>
                     <h2><?= esc($unusedAssets) ?></h2>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="md:col-3">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <h6 class="text-muted">Lokasi</h6>
+                    <h6 class="fg-2">Lokasi</h6>
                     <h2><?= esc($totalLocations) ?></h2>
                 </div>
             </div>
@@ -56,11 +56,11 @@
     <!-- Kondisi Aset -->
     <div class="row g-3 mb-4">
 
-        <div class="col-md-4">
+        <div class="md:col-4">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
 
-                    <h6 class="text-muted">
+                    <h6 class="fg-2">
                         Kondisi Baik
                     </h6>
 
@@ -73,11 +73,11 @@
         </div>
 
 
-        <div class="col-md-4">
+        <div class="md:col-4">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
 
-                    <h6 class="text-muted">
+                    <h6 class="fg-2">
                         Rusak Ringan
                     </h6>
 
@@ -90,11 +90,11 @@
         </div>
 
 
-        <div class="col-md-4">
+        <div class="md:col-4">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
 
-                    <h6 class="text-muted">
+                    <h6 class="fg-2">
                         Rusak Berat
                     </h6>
 
@@ -112,11 +112,11 @@
     <!-- Ringkasan Barang Stok -->
     <div class="row g-3 mb-4">
 
-        <div class="col-md-4">
+        <div class="md:col-4">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
 
-                    <h6 class="text-muted">
+                    <h6 class="fg-2">
                         Jenis Barang Stok
                     </h6>
 
@@ -129,11 +129,11 @@
         </div>
 
 
-        <div class="col-md-4">
+        <div class="md:col-4">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
 
-                    <h6 class="text-muted">
+                    <h6 class="fg-2">
                         Total Kuantitas Stok
                     </h6>
 
@@ -146,11 +146,11 @@
         </div>
 
 
-        <div class="col-md-4">
+        <div class="md:col-4">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
 
-                    <h6 class="text-muted">
+                    <h6 class="fg-2">
                         Stok Habis
                     </h6>
 
@@ -176,7 +176,7 @@
 
             <div class="row">
 
-                <div class="col-md-6">
+                <div class="md:col-6">
 
                     <p class="mb-2">
                         <strong>Total Aset:</strong>
@@ -195,7 +195,7 @@
 
                 </div>
 
-                <div class="col-md-6">
+                <div class="md:col-6">
 
                     <p class="mb-2">
                         <strong>Lokasi Aktif:</strong>

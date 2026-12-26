@@ -76,6 +76,35 @@ final class RoleAuthorizationTest extends CIUnitTestCase
         $this->assignRole($this->petugasId, $this->petugasRoleId);
     }
 
+    protected function tearDown(): void
+    {
+        $db = db_connect();
+
+        $userIds = array_filter([
+            $this->superAdminId,
+            $this->otherSuperId,
+            $this->adminInvId,
+            $this->petugasId,
+        ]);
+        if ($userIds !== []) {
+            $db->table('users')->whereIn('id', $userIds)->delete();
+        }
+
+        $roleIds = array_filter([
+            $this->superRoleId,
+            $this->adminInvRoleId,
+            $this->manajemenRoleId,
+            $this->petugasRoleId,
+            $this->picRoleId,
+            $this->auditorRoleId,
+        ]);
+        if ($roleIds !== []) {
+            $db->table('roles')->whereIn('id', $roleIds)->delete();
+        }
+
+        parent::tearDown();
+    }
+
     private function insert(string $table, array $data): int
     {
         $db = db_connect();
@@ -112,6 +141,7 @@ final class RoleAuthorizationTest extends CIUnitTestCase
             'roles'        => ['Super Admin'],
             'permissions'  => ['*'],
             'isLoggedIn'   => true,
+            'token_expiry' => time() + 3600,
         ]);
     }
 
@@ -126,6 +156,7 @@ final class RoleAuthorizationTest extends CIUnitTestCase
             'roles'        => ['Admin Inventaris'],
             'permissions'  => [],
             'isLoggedIn'   => true,
+            'token_expiry' => time() + 3600,
         ]);
     }
 
@@ -192,6 +223,7 @@ final class RoleAuthorizationTest extends CIUnitTestCase
             'roles'        => ['Admin Inventaris', 'Petugas Inventaris'],
             'permissions'  => [],
             'isLoggedIn'   => true,
+            'token_expiry' => time() + 3600,
         ]);
 
         $before = $this->rolesOf($this->petugasId);
@@ -340,48 +372,53 @@ final class RoleAuthorizationTest extends CIUnitTestCase
         $this->assertSame($before, $this->rolesOf($this->petugasId));
     }
 
-    // ─── 5. UI: checkbox Super Admin disembunyikan ─────────
+    // ─── 5. Role data supplied to the edit modal ────────────
 
-    public function testEditPageHidesSuperAdminOptionFromAdminInventaris(): void
+    public function testUserDataHidesSuperAdminOptionFromAdminInventaris(): void
     {
         $this->loginAsAdminInventaris();
 
-        $result = $this->get("/users/edit/{$this->petugasId}");
+        $result = $this->get("/users/data/{$this->petugasId}");
 
         $result->assertOK();
-        $body = (string) $result->getBody();
+        $data = json_decode($result->getJSON(), true);
+        $this->assertIsArray($data);
+        $assignableRoleIds = array_map('intval', array_column($data['assignable_roles'], 'id'));
 
         // Hanya role berlevel > 2 yang boleh diberikan oleh Admin Inventaris.
-        $this->assertStringNotContainsString('value="' . $this->superRoleId . '"', $body);
-        $this->assertStringNotContainsString('value="' . $this->adminInvRoleId . '"', $body);
+        $this->assertNotContains($this->superRoleId, $assignableRoleIds);
+        $this->assertNotContains($this->adminInvRoleId, $assignableRoleIds);
 
         foreach ([$this->manajemenRoleId, $this->petugasRoleId, $this->picRoleId, $this->auditorRoleId] as $allowed) {
-            $this->assertStringContainsString('value="' . $allowed . '"', $body);
+            $this->assertContains($allowed, $assignableRoleIds);
         }
-
-        $this->assertStringContainsString('Simpan Role', $body, 'Admin Inventaris harus tetap bisa menetapkan role');
     }
 
-    public function testEditPageShowsSuperAdminOptionToSuperAdmin(): void
+    public function testUserDataShowsSuperAdminOptionToSuperAdmin(): void
     {
         $this->loginAsSuperAdmin();
 
-        $result = $this->get("/users/edit/{$this->petugasId}");
+        $result = $this->get("/users/data/{$this->petugasId}");
 
         $result->assertOK();
-        $this->assertStringContainsString('value="' . $this->superRoleId . '"', (string) $result->getBody());
+        $data = json_decode($result->getJSON(), true);
+        $this->assertIsArray($data);
+        $assignableRoleIds = array_map('intval', array_column($data['assignable_roles'], 'id'));
+
+        $this->assertContains($this->superRoleId, $assignableRoleIds);
     }
 
-    public function testEditPageIsReadOnlyForSuperAdminTargetWhenViewerIsNotSuperAdmin(): void
+    public function testUserDataIncludesRolesForSuperAdminTarget(): void
     {
         $this->loginAsAdminInventaris();
 
-        $result = $this->get("/users/edit/{$this->superAdminId}");
+        $result = $this->get("/users/data/{$this->superAdminId}");
 
         $result->assertOK();
-        $body = (string) $result->getBody();
-        $this->assertStringNotContainsString('Simpan Role', $body);
-        $this->assertStringContainsString('hanya dapat diubah oleh Super Admin', $body);
+        $data = json_decode($result->getJSON(), true);
+        $this->assertIsArray($data);
+        $this->assertContains($this->superRoleId, $data['role_ids']);
+        $this->assertFalse($data['is_super_admin']);
     }
 
     // ─── 6. Delete protections ─────────────────────────────
@@ -409,6 +446,7 @@ final class RoleAuthorizationTest extends CIUnitTestCase
             'roles'        => ['Super Admin'],
             'permissions'  => ['*'],
             'isLoggedIn'   => true,
+            'token_expiry' => time() + 3600,
         ]);
 
         $this->post("/users/delete/{$this->superAdminId}");
@@ -431,112 +469,13 @@ final class RoleAuthorizationTest extends CIUnitTestCase
         );
     }
 
-    // ─── 7. Manajemen role: khusus Super Admin ─────────────
+    // ─── 7. Role definitions are static, not HTTP-managed ───
 
-    public function testAdminInventarisCannotReachRoleManagement(): void
+    public function testRoleManagementRoutesAreNotRegistered(): void
     {
-        // Definisi role menentukan privilege seluruh sistem, jadi hanya
-        // Super Admin. Admin Inventaris tetap bisa memberikan role yang
-        // sudah ada lewat /users, tapi tidak bisa membuat/mengubah role.
-        $this->loginAsAdminInventaris();
+        $routes = service('routes');
 
-        $this->get('/roles')->assertRedirect();
-    }
-
-    public function testPetugasCannotReachRoleManagement(): void
-    {
-        $this->withSession([
-            'user_id'      => $this->petugasId,
-            'username'     => 'petugas1',
-            'name'         => 'Petugas',
-            'location_ids' => [],
-            'role_ids'     => [$this->petugasRoleId],
-            'roles'        => ['Petugas Inventaris'],
-            'permissions'  => [],
-            'isLoggedIn'   => true,
-        ]);
-
-        $this->get('/roles')->assertRedirect();
-    }
-
-    public function testSuperAdminCanReachRoleManagement(): void
-    {
-        $this->loginAsSuperAdmin();
-
-        $this->get('/roles')->assertOK();
-    }
-
-    public function testSuperAdminRoleCannotBeDeletedByAnyone(): void
-    {
-        $this->loginAsSuperAdmin();
-
-        $this->post("/roles/delete/{$this->superRoleId}")->assertRedirect();
-
-        $this->assertNotNull(
-            db_connect()->table('roles')->where('id', $this->superRoleId)->get()->getRow(),
-            'Role Super Admin berhasil dihapus'
-        );
-    }
-
-    public function testRoleStillInUseCannotBeDeleted(): void
-    {
-        // user_roles memakai ON DELETE CASCADE: menghapus role yang dipakai
-        // akan diam-diam melepas role itu dari semua user.
-        $this->loginAsSuperAdmin();
-
-        $this->post("/roles/delete/{$this->adminInvRoleId}")->assertRedirect();
-
-        $this->assertNotNull(
-            db_connect()->table('roles')->where('id', $this->adminInvRoleId)->get()->getRow()
-        );
-        $this->assertNotEmpty($this->rolesOf($this->adminInvId));
-    }
-
-    public function testSuperAdminCannotCreateDuplicateRoleName(): void
-    {
-        $this->loginAsSuperAdmin();
-
-        $this->post('/roles/store', ['name' => 'Super Admin', 'level' => 4]);
-
-        $count = (int) db_connect()->table('roles')
-            ->where('name', 'Super Admin')->countAllResults();
-
-        $this->assertSame(1, $count, 'Role decoy "Super Admin" berhasil dibuat — eskalasi privilege');
-    }
-
-    public function testSuperAdminCanManageCustomRoles(): void
-    {
-        $this->loginAsSuperAdmin();
-
-        $this->post('/roles/store', ['name' => 'Probe Custom', 'level' => 4]);
-        $row = db_connect()->table('roles')->where('name', 'Probe Custom')->get()->getRow();
-        $this->assertNotNull($row, 'Super Admin tidak dapat membuat role');
-
-        $this->post("/roles/update/{$row->id}", [
-            'name'  => 'Probe Custom Renamed',
-            'level' => 5,
-        ]);
-        $after = db_connect()->table('roles')->where('id', $row->id)->get()->getRow();
-        $this->assertSame('Probe Custom Renamed', $after->name);
-        $this->assertSame(5, (int) $after->level);
-
-        $this->post("/roles/delete/{$row->id}")->assertRedirect();
-        $this->assertNull(db_connect()->table('roles')->where('id', $row->id)->get()->getRow());
-    }
-
-    public function testProtectedRoleNamesCannotBeRenamed(): void
-    {
-        $this->loginAsSuperAdmin();
-
-        foreach (['Petugas Inventaris', 'Manajemen', 'Auditor'] as $name) {
-            $id = (int) db_connect()->table('roles')->where('name', $name)->get()->getRow('id');
-
-            $this->post("/roles/update/{$id}", ['name' => 'Renamed X', 'level' => 4]);
-
-            $this->assertNotNull(
-                db_connect()->table('roles')->where('name', $name)->get()->getRow(),
-                "Nama role '$name' bisa di-rename — filter akses ikut mati"
-            );
-        }
+        $this->assertArrayNotHasKey('roles', $routes->getRoutes('GET'));
+        $this->assertArrayNotHasKey('roles/store', $routes->getRoutes('POST'));
     }
 }

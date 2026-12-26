@@ -88,7 +88,7 @@
             list.innerHTML = '';
             if (!items || items.length === 0) {
                 var li = document.createElement('li');
-                li.className = 'list-group-item text-muted small';
+                li.className = 'list-group-item fg-2 small';
                 li.textContent = 'Tidak ditemukan';
                 list.appendChild(li);
                 return;
@@ -124,7 +124,7 @@
         function fetchAjax(q) {
             if (!ajaxUrl) return;
             var spinner = document.createElement('li');
-            spinner.className = 'list-group-item text-muted small';
+            spinner.className = 'list-group-item fg-2 small';
             spinner.textContent = 'Memuat...';
             list.innerHTML = '';
             list.appendChild(spinner);
@@ -148,7 +148,7 @@
                 .catch(function () {
                     list.innerHTML = '';
                     var li = document.createElement('li');
-                    li.className = 'list-group-item text-danger small';
+                    li.className = 'list-group-item fg-danger small';
                     li.textContent = 'Gagal memuat data';
                     list.appendChild(li);
                 });
@@ -267,5 +267,5 @@
         init(document);
     }
 
-    document.addEventListener('shown.bs.modal', function (e) { init(e.target); });
+    document.addEventListener('shown.bs.dialog', function (e) { init(e.target); });
 })();

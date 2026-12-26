@@ -8,60 +8,60 @@
 
         <div>
             <h3>Detail Barang Stok</h3>
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Informasi barang non-identitas dan riwayat transaksi stok.
             </p>
         </div>
 
         <div class="text-nowrap">
             <a href="<?= base_url('stock-items') ?>"
-                class="btn btn-secondary">
+                class="btn-solid theme-secondary">
                 Kembali
             </a>
 
-            <a href="<?= base_url('stock-items/' . $item['id'] . '/report') ?>"
-                class="btn btn-outline-danger">
+            <a href="<?= base_url('stock-items/' . $item['public_id'] . '/report') ?>"
+                class="btn-outline theme-danger">
                 Report
             </a>
 
             <button type="button"
-                    class="btn btn-warning"
-                    data-bs-toggle="modal"
+                    class="btn-solid theme-warning"
+                    data-bs-toggle="dialog"
                     data-bs-target="#editStockModal">
                 Edit
             </button>
 
             <button type="button"
-                    class="btn btn-success"
-                    data-bs-toggle="modal"
+                    class="btn-solid theme-success"
+                    data-bs-toggle="dialog"
                     data-bs-target="#stockInModal">
                 + Stok Masuk
             </button>
 
             <button type="button"
-                    class="btn btn-danger"
-                    data-bs-toggle="modal"
+                    class="btn-solid theme-danger"
+                    data-bs-toggle="dialog"
                     data-bs-target="#stockOutModal">
                 - Stok Keluar
             </button>
 
             <button type="button"
-                    class="btn btn-primary"
-                    data-bs-toggle="modal"
+                    class="btn-solid theme-primary"
+                    data-bs-toggle="dialog"
                     data-bs-target="#transferModal">
                 Pindah Lokasi
             </button>
 
             <button type="button"
-                    class="btn btn-warning"
-                    data-bs-toggle="modal"
+                    class="btn-solid theme-warning"
+                    data-bs-toggle="dialog"
                     data-bs-target="#adjustmentModal">
                 Penyesuaian
             </button>
 
             <?php if ((int) $item['quantity'] > 0): ?>
                 <a href="<?= base_url('stock-items/to-asset/' . $item['id']) ?>"
-                    class="btn btn-info">
+                    class="btn-solid theme-info">
                     Konversi ke Aset
                 </a>
             <?php endif; ?>
@@ -80,7 +80,7 @@
 
             <div class="row">
 
-                <div class="col-md-6">
+                <div class="md:col-6">
 
                     <table class="table table-borderless">
 
@@ -118,7 +118,7 @@
 
                 </div>
 
-                <div class="col-md-6">
+                <div class="md:col-6">
 
                     <table class="table table-borderless">
 
@@ -164,7 +164,7 @@
 
                 <strong>Deskripsi</strong>
 
-                <p class="text-muted mt-2 mb-0">
+                <p class="fg-2 mt-2 mb-0">
                     <?= nl2br(esc($item['description'])) ?>
                 </p>
 
@@ -229,7 +229,7 @@
             <form id="editStockForm" method="post" action="<?= base_url('stock-items/update/' . $item['id']) ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Edit Barang Stok</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -242,7 +242,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Kategori</label>
-                        <select name="category_id" class="form-select" required>
+                        <select name="category_id" class="form-control" required>
                             <?php foreach ($categories as $category): ?>
                                 <option value="<?= $category['id'] ?>" <?= $category['id'] == $item['category_id'] ? 'selected' : '' ?>><?= esc($category['name']) ?></option>
                             <?php endforeach; ?>
@@ -250,7 +250,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Unit / Departemen</label>
-                        <select name="unit_id" class="form-select" required>
+                        <select name="unit_id" class="form-control" required>
                             <?php foreach ($units as $unit): ?>
                                 <option value="<?= $unit['id'] ?>" <?= $unit['id'] == $item['unit_id'] ? 'selected' : '' ?>><?= esc($unit['name']) ?></option>
                             <?php endforeach; ?>
@@ -258,7 +258,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Lokasi</label>
-                        <select name="location_id" class="form-select" disabled>
+                        <select name="location_id" class="form-control" disabled>
                             <?php foreach ($locations as $location): ?>
                                 <option value="<?= $location['id'] ?>" <?= $location['id'] == $item['location_id'] ? 'selected' : '' ?>><?= esc($location['name']) ?></option>
                             <?php endforeach; ?>
@@ -279,8 +279,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -294,7 +294,7 @@
             <form id="stockInForm" method="post" action="<?= base_url('stock-items/stock-in/' . $item['id']) ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Stok Masuk</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -311,8 +311,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-success">Simpan</button>
                 </div>
             </form>
         </div>
@@ -326,10 +326,10 @@
             <form id="stockOutForm" method="post" action="<?= base_url('stock-items/stock-out/' . $item['id']) ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Stok Keluar</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-danger py-2 mb-3">
+                    <div class="alert theme-danger py-2 mb-3">
                         Stok tersedia: <strong><?= esc($item['quantity']) ?> <?= esc($item['satuan']) ?></strong>
                     </div>
                     <div class="mb-3">
@@ -346,8 +346,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-danger">Simpan</button>
                 </div>
             </form>
         </div>
@@ -361,15 +361,15 @@
             <form id="transferForm" method="post" action="<?= base_url('stock-items/transfer/' . $item['id']) ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Pindah Lokasi</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-info py-2 mb-3">
+                    <div class="alert theme-info py-2 mb-3">
                         Seluruh stok (<?= esc($item['quantity']) ?> <?= esc($item['satuan']) ?>) akan dipindahkan ke lokasi tujuan.
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Lokasi Tujuan</label>
-                        <select name="to_location_id" class="form-select" required>
+                        <select name="to_location_id" class="form-control" required>
                             <option value="">-- Pilih Lokasi --</option>
                             <?php foreach ($transferLocations as $location): ?>
                                 <option value="<?= $location['id'] ?>"><?= esc($location['name']) ?></option>
@@ -390,8 +390,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Pindahkan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Pindahkan</button>
                 </div>
             </form>
         </div>
@@ -405,15 +405,15 @@
             <form id="adjustmentForm" method="post" action="<?= base_url('stock-items/adjustment/' . $item['id']) ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Penyesuaian Stok</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-warning py-2 mb-3">
+                    <div class="alert theme-warning py-2 mb-3">
                         Stok tersedia: <strong><?= esc($item['quantity']) ?> <?= esc($item['satuan']) ?></strong>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Jenis Penyesuaian</label>
-                        <select name="adjustment_type" class="form-select" required>
+                        <select name="adjustment_type" class="form-control" required>
                             <option value="Naik">Naik</option>
                             <option value="Turun">Turun</option>
                         </select>
@@ -432,8 +432,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-warning">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-warning">Simpan</button>
                 </div>
             </form>
         </div>
@@ -454,8 +454,8 @@
 
     function quantityBadge(value) {
         return value > 0
-            ? '<span class="badge bg-success fs-6">' + Inventaris.esc(value) + ' ' + Inventaris.esc(satuan) + '</span>'
-            : '<span class="badge bg-danger fs-6">' + Inventaris.esc(value) + ' ' + Inventaris.esc(satuan) + '</span>';
+            ? '<span class="badge rounded-pill bg-success">' + Inventaris.esc(value) + ' ' + Inventaris.esc(satuan) + '</span>'
+            : '<span class="badge rounded-pill bg-danger">' + Inventaris.esc(value) + ' ' + Inventaris.esc(satuan) + '</span>';
     }
 
     function setQuantity(value) {
@@ -486,7 +486,7 @@
 
         return '<a href="' + Inventaris.esc(Inventaris.baseUrl
                 + 'stock-movements/' + row.id) + '"'
-            + ' class="btn btn-sm btn-outline-secondary">Detail</a>';
+            + ' class="btn btn-sm btn-outline theme-secondary">Detail</a>';
     }
 
     var dt = Inventaris.datatable('#tabel-riwayat', {

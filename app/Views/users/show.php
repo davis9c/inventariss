@@ -9,11 +9,11 @@
         <div class="card-body">
 
             <div class="row">
-                <div class="col-md-6">
+                <div class="md:col-6">
                     <p><strong>Username:</strong> <?= esc($user['username']) ?></p>
                     <p><strong>Nama:</strong> <?= esc($user['name']) ?></p>
                 </div>
-                <div class="col-md-6">
+                <div class="md:col-6">
                     <?php if (!empty($ugUser)): ?>
                         <p><strong>Email:</strong> <?= esc($ugUser['email'] ?? '-') ?></p>
                         <p>
@@ -41,7 +41,7 @@
             <h6>Role (Lokal)</h6>
 
             <?php if (empty($roles)): ?>
-                <div class="alert alert-warning">
+                <div class="alert theme-warning">
                     User belum memiliki role.
                 </div>
             <?php else: ?>
@@ -50,7 +50,7 @@
                         <div class="list-group-item">
                             <strong><?= esc($role['name']) ?></strong>
                             <?php if (!empty($role['description'])): ?>
-                                <div class="text-muted small">
+                                <div class="fg-2 small">
                                     <?= esc($role['description']) ?>
                                 </div>
                             <?php endif; ?>
@@ -62,7 +62,7 @@
             <h6>Lokasi yang Diizinkan</h6>
 
             <?php if (empty($locations)): ?>
-                <div class="alert alert-warning">
+                <div class="alert theme-warning">
                     User belum memiliki lokasi.
                 </div>
             <?php else: ?>
@@ -72,7 +72,7 @@
                             <strong>
                                 <?= esc($location['name']) ?>
                             </strong>
-                            <div class="text-muted small">
+                            <div class="fg-2 small">
                                 <?= esc($location['building'] ?? '-') ?>
                                 -
                                 <?= esc($location['floor'] ?? '-') ?>
@@ -85,12 +85,12 @@
             <?php endif; ?>
 
             <a href="<?= base_url('users') ?>"
-                class="btn btn-secondary">
+                class="btn-solid theme-secondary">
                 Kembali
             </a>
 
             <a href="<?= base_url('users?edit=' . (int) $user['id']) ?>"
-                class="btn btn-primary">
+                class="btn-solid theme-primary">
                 Edit User
             </a>
 

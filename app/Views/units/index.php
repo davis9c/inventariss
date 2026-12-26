@@ -6,22 +6,22 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3>Unit / Departemen</h3>
-            <p class="text-muted mb-0">Kelola unit atau departemen dan lokasi yang ditangani.</p>
+            <p class="fg-2 mb-0">Kelola unit atau departemen dan lokasi yang ditangani.</p>
         </div>
 
-        <button type="button" class="btn btn-primary" id="btnCreateUnit">
+        <button type="button" class="btn-solid theme-primary" id="btnCreateUnit">
             + Tambah Unit
         </button>
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success">
+        <div class="alert theme-success">
             <?= esc(session()->getFlashdata('success')) ?>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger">
+        <div class="alert theme-danger">
             <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
@@ -54,7 +54,7 @@
  */
 $locationChecks = function (string $prefix, array $checked = []) use ($locations) {
     if (empty($locations)) {
-        echo '<div class="text-muted">Belum ada lokasi aktif.</div>';
+        echo '<div class="fg-2">Belum ada lokasi aktif.</div>';
         return;
     }
     foreach ($locations as $loc):
@@ -80,16 +80,16 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Tambah Unit</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Nama Unit</label>
                             <input type="text" name="name" class="form-control"
                                    placeholder="Contoh: Teknologi Informasi" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kode Unit</label>
                             <input type="text" name="code" class="form-control"
                                    placeholder="Contoh: IT" required>
@@ -99,7 +99,7 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                             <div class="border rounded p-3">
                                 <?php $locationChecks('createUnit'); ?>
                             </div>
-                            <small class="text-muted">Satu unit dapat menangani beberapa lokasi.</small>
+                            <small class="fg-2">Satu unit dapat menangani beberapa lokasi.</small>
                         </div>
                         <div class="col-12">
                             <label class="form-label">Deskripsi</label>
@@ -116,8 +116,8 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Unit</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan Unit</button>
                 </div>
             </form>
         </div>
@@ -131,15 +131,15 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Edit Unit</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Nama Unit</label>
                             <input type="text" name="name" class="form-control" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kode Unit</label>
                             <input type="text" name="code" class="form-control" required>
                         </div>
@@ -148,7 +148,7 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                             <div class="border rounded p-3" id="editUnitLocations">
                                 <?php $locationChecks('editUnit'); ?>
                             </div>
-                            <small class="text-muted">Satu unit dapat menangani beberapa lokasi.</small>
+                            <small class="fg-2">Satu unit dapat menangani beberapa lokasi.</small>
                         </div>
                         <div class="col-12">
                             <label class="form-label">Deskripsi</label>
@@ -164,8 +164,8 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -177,24 +177,24 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Detail Unit</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-3 mb-3">
-                    <div class="col-md-3">
-                        <label class="form-label text-muted small">Nama Unit</label>
+                    <div class="md:col-3">
+                        <label class="form-label fg-2 small">Nama Unit</label>
                         <div class="fw-semibold" id="detailUnitName">-</div>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label text-muted small">Kode</label>
+                    <div class="md:col-3">
+                        <label class="form-label fg-2 small">Kode</label>
                         <div id="detailUnitCode">-</div>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label text-muted small">Status</label>
+                    <div class="md:col-3">
+                        <label class="form-label fg-2 small">Status</label>
                         <div id="detailUnitStatus">-</div>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label text-muted small">Deskripsi</label>
+                    <div class="md:col-3">
+                        <label class="form-label fg-2 small">Deskripsi</label>
                         <div id="detailUnitDescription">-</div>
                     </div>
                 </div>
@@ -220,8 +220,8 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                <button type="button" class="btn btn-warning" id="detailUnitEdit">Edit</button>
+                <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Tutup</button>
+                <button type="button" class="btn-solid theme-warning" id="detailUnitEdit">Edit</button>
             </div>
         </div>
     </div>
@@ -250,7 +250,7 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
             }},
             { data: 'created_at', render: function (d) { return Inventaris.esc(d || '-'); } },
             { data: null, orderable: false, searchable: false, render: function (d, type, row) {
-                return '<button type="button" class="btn btn-sm btn-outline-primary btn-detail" data-id="' + row.id + '">Detail</button> ' +
+                return '<button type="button" class="btn btn-sm btn-outline theme-primary btn-detail" data-id="' + row.id + '">Detail</button> ' +
                     '<button type="button" class="btn btn-sm btn-warning btn-edit" data-id="' + row.id + '">Edit</button> ' +
                     '<button type="button" class="btn btn-sm btn-danger btn-delete" data-id="' + row.id + '" data-name="' + Inventaris.esc(row.name) + '">Hapus</button>';
             }}
@@ -303,7 +303,7 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
         var locs = row.locations || [];
         document.getElementById('detailUnitLocationCount').textContent = locs.length + ' lokasi';
         document.getElementById('detailUnitLocations').innerHTML = locs.length === 0
-            ? '<div class="text-muted">Belum ada lokasi yang terkait dengan unit ini.</div>'
+            ? '<div class="fg-2">Belum ada lokasi yang terkait dengan unit ini.</div>'
             : '<div class="table-responsive"><table class="table table-bordered table-hover mb-0">' +
               '<thead><tr><th>Nama Lokasi</th><th>Gedung</th><th>Lantai</th><th>Ruangan</th><th>Status</th></tr></thead><tbody>' +
               locs.map(function (l) {
@@ -317,7 +317,7 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
         var assets = row.assets || [];
         document.getElementById('detailUnitAssetCount').textContent = assets.length + ' aset';
         document.getElementById('detailUnitAssets').innerHTML = assets.length === 0
-            ? '<div class="text-muted">Belum ada aset pada unit ini.</div>'
+            ? '<div class="fg-2">Belum ada aset pada unit ini.</div>'
             : '<div class="table-responsive"><table class="table table-bordered table-hover mb-0">' +
               '<thead><tr><th>Kode Aset</th><th>Nama Aset</th><th>Lokasi</th><th>Kondisi</th><th>Status</th></tr></thead><tbody>' +
               assets.map(function (a) {

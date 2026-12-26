@@ -8,14 +8,14 @@
     <div class="card shadow-sm mt-4">
         <div class="card-body">
 
-            <div class="alert alert-info">
+            <div class="alert theme-info">
                 <strong><?= esc($item['item_code']) ?></strong>
                 - <?= esc($item['name']) ?>
                 (Stok saat ini:
                 <?= esc($item['quantity']) ?> <?= esc($item['satuan']) ?>)
             </div>
 
-            <p class="text-muted">
+            <p class="fg-2">
                 Seluruh stok barang ini akan dipindahkan ke lokasi tujuan.
             </p>
 
@@ -28,7 +28,7 @@
 
                 <?php if (session()->getFlashdata('error')): ?>
 
-                    <div class="alert alert-danger">
+                    <div class="alert theme-danger">
                         <?= esc(session()->getFlashdata('error')) ?>
                     </div>
 
@@ -37,11 +37,11 @@
                 <div class="row">
 
                     <!-- Lokasi tujuan -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Lokasi Tujuan</label>
 
                         <select name="to_location_id"
-                            class="form-select <?= isset($errors['to_location_id']) ? 'is-invalid' : '' ?>"
+                            class="form-control <?= isset($errors['to_location_id']) ? 'is-invalid' : '' ?>"
                             required>
 
                             <option value="">-- Pilih Lokasi --</option>
@@ -63,7 +63,7 @@
                     </div>
 
                     <!-- Tanggal -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Tanggal Pindah</label>
 
                         <input type="date"
@@ -80,7 +80,7 @@
                     </div>
 
                     <!-- Alasan -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Alasan</label>
 
                         <input type="text"
@@ -108,12 +108,12 @@
                 </div>
 
                 <button type="submit"
-                    class="btn btn-primary">
+                    class="btn-solid theme-primary">
                     Simpan Pindah Stok
                 </button>
 
-                <a href="<?= base_url('stock-items/' . $item['id']) ?>"
-                    class="btn btn-secondary">
+                <a href="<?= base_url('stock-items/' . $item['public_id']) ?>"
+                    class="btn-solid theme-secondary">
                     Batal
                 </a>
 

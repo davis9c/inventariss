@@ -6,19 +6,19 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3>Detail Unit</h3>
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Informasi unit / departemen
             </p>
         </div>
 
         <div>
             <a href="<?= base_url('units') ?>"
-                class="btn btn-secondary">
+                class="btn-solid theme-secondary">
                 Kembali
             </a>
 
             <a href="<?= base_url('units?edit=' . (int) $unit['id']) ?>"
-                class="btn btn-warning">
+                class="btn-solid theme-warning">
                 Edit
             </a>
         </div>
@@ -36,8 +36,8 @@
 
             <div class="row">
 
-                <div class="col-md-6 mb-3">
-                    <label class="text-muted">
+                <div class="md:col-6 mb-3">
+                    <label class="fg-2">
                         Nama Unit
                     </label>
 
@@ -47,8 +47,8 @@
                 </div>
 
 
-                <div class="col-md-6 mb-3">
-                    <label class="text-muted">
+                <div class="md:col-6 mb-3">
+                    <label class="fg-2">
                         Kode
                     </label>
 
@@ -58,8 +58,8 @@
                 </div>
 
 
-                <div class="col-md-6 mb-3">
-                    <label class="text-muted">
+                <div class="md:col-6 mb-3">
+                    <label class="fg-2">
                         Status
                     </label>
 
@@ -81,8 +81,8 @@
                 </div>
 
 
-                <div class="col-md-12 mb-3">
-                    <label class="text-muted">
+                <div class="md:col-12 mb-3">
+                    <label class="fg-2">
                         Deskripsi
                     </label>
 
@@ -112,7 +112,7 @@
 
             <?php if (empty($locations)): ?>
 
-                <div class="text-muted">
+                <div class="fg-2">
                     Belum ada lokasi yang terkait dengan unit ini.
                 </div>
 
@@ -215,7 +215,7 @@
 
             <?php if (empty($assets)): ?>
 
-                <div class="text-muted">
+                <div class="fg-2">
                     Belum ada aset yang berada pada unit ini.
                 </div>
 

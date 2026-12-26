@@ -340,7 +340,7 @@ class Asset extends BaseController
                 );
         }
 
-        return redirect()->to('/assets?edit=' . (int) $id);
+        return redirect()->to('/assets?edit=' . $asset['public_id']);
     }
 
     public function update($id)
@@ -498,6 +498,15 @@ class Asset extends BaseController
             ->find($id);
     }
 
+    private function findAssetRouteRecord(string $routeId): ?array
+    {
+        $query = $this->assetModel->select('id, public_id');
+
+        return ctype_digit($routeId)
+            ? $query->find((int) $routeId)
+            : $query->where('public_id', $routeId)->first();
+    }
+
     private function assetMovements($id): array
     {
         return $this->transactionModel
@@ -518,6 +527,22 @@ class Asset extends BaseController
 
     public function show($id)
     {
+        $requestedId = (string) $id;
+        $routeRecord = $this->findAssetRouteRecord($requestedId);
+
+        if (!$routeRecord) {
+            if ($this->request->getGet('format') === 'json') {
+                return $this->respondError('Barang tidak ditemukan.', 404);
+            }
+
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        if (ctype_digit($requestedId) && $this->request->getGet('format') !== 'json') {
+            return redirect()->to('/assets/' . $routeRecord['public_id']);
+        }
+
+        $id = (int) $routeRecord['id'];
         $asset = $this->findAssetDetail($id);
 
         if (!$asset) {
@@ -529,7 +554,7 @@ class Asset extends BaseController
         }
 
         // Satu barang sebagai JSON, untuk mengisi modal edit dari
-        // ?edit=<id>. Penjagaan akses lokasi tetap berlaku di sini,
+        // ?edit=<public_id>. Penjagaan akses lokasi tetap berlaku di sini,
         // sama seperti di halaman edit yang dulu.
         if ($this->request->getGet('format') === 'json') {
             if (!can_access_location($asset['location_id'])) {
@@ -618,6 +643,18 @@ class Asset extends BaseController
      */
     public function report($id)
     {
+        $requestedId = (string) $id;
+        $routeRecord = $this->findAssetRouteRecord($requestedId);
+
+        if (!$routeRecord) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        if (ctype_digit($requestedId)) {
+            return redirect()->to('/assets/' . $routeRecord['public_id'] . '/report');
+        }
+
+        $id = (int) $routeRecord['id'];
         $asset = $this->findAssetDetail($id);
 
         if (! $asset) {
@@ -713,7 +750,7 @@ class Asset extends BaseController
 
         if ($asset['asset_status'] === 'Keluar Perusahaan') {
             return redirect()
-                ->to('/assets/' . $id)
+                ->to('/assets/' . $asset['public_id'])
                 ->with(
                     'error',
                     'Barang sudah berada di luar tanggung jawab perusahaan.'
@@ -815,7 +852,7 @@ class Asset extends BaseController
         }
 
         return redirect()
-            ->to('/assets/' . $id)
+            ->to('/assets/' . $asset['public_id'])
             ->with('success', 'Barang dicatat keluar dari tanggung jawab perusahaan.');
     }
 
@@ -838,7 +875,7 @@ class Asset extends BaseController
 
         if ($asset['asset_status'] !== 'Keluar Perusahaan') {
             return redirect()
-                ->to('/assets/' . $id)
+                ->to('/assets/' . $asset['public_id'])
                 ->with(
                     'error',
                     'Barang masih berada dalam tanggung jawab perusahaan.'
@@ -938,7 +975,7 @@ class Asset extends BaseController
         }
 
         return redirect()
-            ->to('/assets/' . $id)
+            ->to('/assets/' . $asset['public_id'])
             ->with('success', 'Barang kembali ke dalam tanggung jawab perusahaan.');
     }
 

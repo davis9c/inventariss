@@ -8,13 +8,13 @@
         <div>
             <h3>Detail Lokasi</h3>
 
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Informasi lokasi.
             </p>
         </div>
 
         <a href="<?= base_url('locations') ?>"
-            class="btn btn-secondary">
+            class="btn-solid theme-secondary">
             Kembali
         </a>
 
@@ -26,33 +26,33 @@
 
             <dl class="row mb-0">
 
-                <dt class="col-md-3">Nama Lokasi</dt>
-                <dd class="col-md-9">
+                <dt class="md:col-3">Nama Lokasi</dt>
+                <dd class="md:col-9">
                     <?= esc($location['name']) ?>
                 </dd>
 
-                <dt class="col-md-3">Gedung</dt>
-                <dd class="col-md-9">
+                <dt class="md:col-3">Gedung</dt>
+                <dd class="md:col-9">
                     <?= esc($location['building'] ?? '-') ?>
                 </dd>
 
-                <dt class="col-md-3">Lantai</dt>
-                <dd class="col-md-9">
+                <dt class="md:col-3">Lantai</dt>
+                <dd class="md:col-9">
                     <?= esc($location['floor'] ?? '-') ?>
                 </dd>
 
-                <dt class="col-md-3">Ruangan</dt>
-                <dd class="col-md-9">
+                <dt class="md:col-3">Ruangan</dt>
+                <dd class="md:col-9">
                     <?= esc($location['room'] ?? '-') ?>
                 </dd>
 
-                <dt class="col-md-3">Deskripsi</dt>
-                <dd class="col-md-9">
+                <dt class="md:col-3">Deskripsi</dt>
+                <dd class="md:col-9">
                     <?= esc($location['description'] ?? '-') ?>
                 </dd>
 
-                <dt class="col-md-3">Status</dt>
-                <dd class="col-md-9">
+                <dt class="md:col-3">Status</dt>
+                <dd class="md:col-9">
 
                     <?php if ($location['is_active']): ?>
 
@@ -86,7 +86,7 @@
 
             <?php if (empty($units)): ?>
 
-                <p class="text-muted mb-0">
+                <p class="fg-2 mb-0">
                     Belum ada unit yang terkait dengan lokasi ini.
                 </p>
 
@@ -149,7 +149,7 @@
 
             <?php if (empty($assets)): ?>
 
-                <p class="text-muted mb-0">
+                <p class="fg-2 mb-0">
                     Belum ada aset di lokasi ini.
                 </p>
 

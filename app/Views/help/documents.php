@@ -16,7 +16,7 @@
 <div class="mb-4">
 
     <h3><?= esc($title) ?></h3>
-    <p class="text-muted">
+    <p class="fg-2">
         Dokumen pendukung yang bisa dilampirkan ke setiap barang: bukti
         pembelian, sertifikat, atau surat garansi. Batas dan jenis berkas
         di bawah ini dibaca langsung dari konfigurasi aplikasi.
@@ -75,7 +75,7 @@
             </table>
         </div>
 
-        <div class="alert alert-warning mt-3" role="alert">
+        <div class="alert theme-warning mt-3" role="alert">
             <strong>Batas server:</strong>
             <code>upload_max_filesize = <?= esc($serverUploadLimit) ?></code>,
             <code>post_max_size = <?= esc($serverPostLimit) ?></code>.
@@ -179,7 +179,7 @@
             </table>
         </div>
 
-        <div class="alert alert-info mt-3" role="alert">
+        <div class="alert theme-info mt-3" role="alert">
             <strong>Gambar dikecilkan di browser.</strong>
             <p class="mb-0 mt-2">
                 Sebelum dikirim, gambar diperkecil sehingga sisi terpanjang

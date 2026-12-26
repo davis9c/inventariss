@@ -10,7 +10,7 @@
                 <?= esc($opname['opname_code']) ?>
             </h3>
 
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
 
                 Tanggal:
                 <?= esc($opname['opname_date']) ?>
@@ -40,19 +40,19 @@
 
         <div>
             <a href="<?= base_url('stock-opnames') ?>"
-               class="btn btn-secondary">
+               class="btn-solid theme-secondary">
                 Kembali
             </a>
 
             <button type="button"
-                   class="btn btn-success"
+                   class="btn-solid theme-success"
                    id="btnFinishOpname"
                    <?= $opname['status'] === 'Draft' ? '' : 'hidden' ?>>
                 Selesaikan Opname
             </button>
 
             <button type="button"
-                   class="btn btn-outline-danger"
+                   class="btn-outline theme-danger"
                    id="btnCancelOpname"
                    <?= $opname['status'] === 'Draft' ? '' : 'hidden' ?>>
                 Batalkan Opname
@@ -98,7 +98,7 @@
                             <td>
                                 <strong><?= esc($detail['asset_name']) ?></strong>
                                 <br>
-                                <small class="text-muted"><?= esc($detail['asset_code']) ?></small>
+                                <small class="fg-2"><?= esc($detail['asset_code']) ?></small>
                             </td>
 
                             <td><?= esc($detail['serial_number'] ?? '-') ?></td>
@@ -165,13 +165,13 @@
 
         <div class="card-body">
 
-            <p class="text-muted">
+            <p class="fg-2">
                 Hitung jumlah fisik barang stok dan bandingkan dengan stok sistem.
             </p>
 
             <?php if (empty($stockDetails)): ?>
 
-                <div class="text-center text-muted py-4">
+                <div class="text-center fg-2 py-4">
                     Tidak ada barang stok pada opname ini.
                 </div>
 
@@ -211,7 +211,7 @@
                                 <td>
                                     <strong><?= esc($detail['item_name']) ?></strong>
                                     <br>
-                                    <small class="text-muted"><?= esc($detail['item_code']) ?></small>
+                                    <small class="fg-2"><?= esc($detail['item_code']) ?></small>
                                 </td>
 
                                 <td><?= esc($detail['satuan']) ?></td>
@@ -224,7 +224,7 @@
 
                                 <td id="diff-<?= $detail['id'] ?>">
                                     <?php if ($diff === null): ?>
-                                        <span class="text-muted">-</span>
+                                        <span class="fg-2">-</span>
                                     <?php elseif ($diff === 0): ?>
                                         <span class="badge bg-success">0</span>
                                     <?php elseif ($diff > 0): ?>
@@ -278,20 +278,20 @@
             <form id="checkAssetForm" method="post" class="needs-validation" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title">Periksa Barang</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-info py-2 mb-3" id="checkAssetInfo"></div>
+                    <div class="alert theme-info py-2 mb-3" id="checkAssetInfo"></div>
                     <div class="mb-3">
                         <label class="form-label">Ditemukan</label>
-                        <select name="is_found" class="form-select" required>
+                        <select name="is_found" class="form-control" required>
                             <option value="1">Ditemukan</option>
                             <option value="0">Tidak Ditemukan</option>
                         </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Kondisi</label>
-                        <select name="condition_status" class="form-select" required>
+                        <select name="condition_status" class="form-control" required>
                             <option value="Baik">Baik</option>
                             <option value="Rusak Ringan">Rusak Ringan</option>
                             <option value="Rusak Berat">Rusak Berat</option>
@@ -303,8 +303,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -318,10 +318,10 @@
             <form id="checkStockForm" method="post" class="needs-validation" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title">Hitung Fisik</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-info py-2 mb-3" id="checkStockInfo"></div>
+                    <div class="alert theme-info py-2 mb-3" id="checkStockInfo"></div>
                     <div class="mb-3">
                         <label class="form-label">Jumlah Fisik</label>
                         <input type="number" name="physical_qty" min="0" class="form-control" required>
@@ -332,8 +332,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -351,7 +351,7 @@
     function statusBadge(value) {
         if (value === 'Selesai') return '<span class="badge bg-success">Selesai</span>';
         if (value === 'Dibatalkan') return '<span class="badge bg-secondary">Dibatalkan</span>';
-        return '<span class="badge bg-warning text-dark">Draft</span>';
+        return '<span class="badge bg-warning fg-1">Draft</span>';
     }
 
     function foundBadge(value) {
@@ -366,7 +366,7 @@
     }
 
     function diffBadge(diff) {
-        if (diff === null || diff === undefined) return '<span class="text-muted">-</span>';
+        if (diff === null || diff === undefined) return '<span class="fg-2">-</span>';
         if (diff === 0) return '<span class="badge bg-success">0</span>';
         if (diff > 0) return '<span class="badge bg-primary">+' + diff + '</span>';
         return '<span class="badge bg-danger">' + diff + '</span>';
@@ -424,7 +424,7 @@
         checkStockForm.action = Inventaris.baseUrl + 'stock-opnames/stock-detail/' + id + '/update';
         document.getElementById('checkStockInfo').innerHTML =
             '<strong>' + Inventaris.esc(btn.getAttribute('data-name')) + '</strong><br>' +
-            '<small class="text-muted">Stok sistem: ' + Inventaris.esc(btn.getAttribute('data-system')) + '</small>';
+            '<small class="fg-2">Stok sistem: ' + Inventaris.esc(btn.getAttribute('data-system')) + '</small>';
         checkStockForm.elements['physical_qty'].value = btn.getAttribute('data-physical');
         checkStockForm.elements['notes'].value = btn.getAttribute('data-notes');
         checkStockForm.setAttribute('data-detail-id', id);

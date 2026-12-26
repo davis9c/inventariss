@@ -21,23 +21,15 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"
         integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
 
-    <!-- Bootstrap 5.3 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    <!-- Bootstrap 6.0 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
         crossorigin="anonymous">
 
     <!-- DataTables (Bootstrap 5 build) -->
     <link href="<?= base_url('vendor/datatables.min.css') ?>?v=<?= $assetVer ?>" rel="stylesheet">
 
-    <!--
-        Scripts stay in <head> on purpose: every content view places its
-        inline <script> block before view('layout/footer'), so Bootstrap and
-        DataTables must already be evaluated by then.
-    -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-        crossorigin="anonymous"></script>
-
+    <!-- Keep shared UI and DataTables helpers loaded before content scripts. -->
     <script src="<?= base_url('vendor/datatables.min.js') ?>?v=<?= $assetVer ?>"></script>
 
 <!-- Combobox (single-input searchable select) -->
@@ -50,6 +42,17 @@
             max-height: calc(100vh - 12rem);
             overflow-y: auto;
         }
+        /* Fallback: BS6 navbar-expand uses container queries; this ensures desktop shows menu. */
+        @media (min-width: 1280px) {
+            .xl\:navbar-expand dialog.drawer { display: flex !important; position: static !important; transform: none !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; visibility: visible !important; background: transparent !important; overflow: visible !important; flex-grow: 1; }
+            .xl\:navbar-expand dialog.drawer .drawer-header { display: none !important; }
+            .xl\:navbar-expand dialog.drawer .drawer-body { display: flex !important; flex-direction: row; flex-grow: 1; align-items: center; padding: 0; overflow: visible; }
+            .xl\:navbar-expand .navbar-toggler { display: none !important; }
+        }
+        /* Fallback posisi menu navbar jika JS Menu BS6 tidak menginisialisasi. */
+        .navbar .nav-item { position: relative; }
+        .navbar .nav-item > .menu:not(.show) { display: none; }
+        .navbar .nav-item > .menu.show { display: flex; flex-direction: column; position: absolute; top: 100%; inset-inline-start: 0; z-index: var(--bs-z-menu, 1000); }
     </style>
 </head>
 

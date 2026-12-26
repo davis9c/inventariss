@@ -6,22 +6,22 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3>Profile Akses</h3>
-            <p class="text-muted mb-0">Kelola profile akses — grup lokasi yang dapat diterapkan ke user.</p>
+            <p class="fg-2 mb-0">Kelola profile akses — grup lokasi yang dapat diterapkan ke user.</p>
         </div>
 
-        <button type="button" class="btn btn-primary" id="btnCreateProfile">
+        <button type="button" class="btn-solid theme-primary" id="btnCreateProfile">
             + Tambah Profile
         </button>
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success">
+        <div class="alert theme-success">
             <?= esc(session()->getFlashdata('success')) ?>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger">
+        <div class="alert theme-danger">
             <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
@@ -48,15 +48,15 @@
 <?php
 $locationChecks = function (string $prefix, array $checked = []) use ($locations) {
     if (empty($locations)) {
-        echo '<div class="text-muted">Belum ada lokasi aktif.</div>';
+        echo '<div class="fg-2">Belum ada lokasi aktif.</div>';
         return;
     }
     ?>
     <div class="mb-2">
-        <button type="button" class="btn btn-sm btn-outline-secondary me-1 select-all-locs">
+        <button type="button" class="btn btn-sm btn-outline theme-secondary me-1 select-all-locs">
             Pilih Semua
         </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary unselect-all-locs">
+        <button type="button" class="btn btn-sm btn-outline theme-secondary unselect-all-locs">
             Kosongkan
         </button>
     </div>
@@ -83,7 +83,7 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Tambah Profile</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -102,8 +102,8 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -117,7 +117,7 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Edit Profile</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -135,14 +135,14 @@ $locationChecks = function (string $prefix, array $checked = []) use ($locations
                         </div>
                     </div>
                     <div class="mb-3" id="editProfileUserCount" style="display:none">
-                        <div class="alert alert-info mb-0">
+                        <div class="alert theme-info mb-0">
                             <span id="editProfileUserCountText"></span> user memakai profile ini.
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan Perubahan</button>
                 </div>
             </form>
         </div>

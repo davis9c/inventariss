@@ -8,45 +8,45 @@
 
         <div>
             <h3>Detail Barang</h3>
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Informasi lengkap aset dan riwayat pengelolaan.
             </p>
         </div>
 
         <div class="text-nowrap">
             <a href="<?= base_url('assets') ?>"
-                class="btn btn-secondary">
+                class="btn-solid theme-secondary">
                 Kembali
             </a>
 
-            <a href="<?= base_url('assets/' . $asset['id'] . '/report') ?>"
-                class="btn btn-outline-danger">
+            <a href="<?= base_url('assets/' . $asset['public_id'] . '/report') ?>"
+                class="btn-outline theme-danger">
                 Report
             </a>
 
             <button type="button"
-                    class="btn btn-danger btn-toggle-asset-out"
+                    class="btn-solid theme-danger btn-toggle-asset-out"
                     id="btnAssetOut"
                     <?= $asset['asset_status'] === 'Keluar Perusahaan' ? 'hidden' : '' ?>>
                 Keluar Perusahaan
             </button>
 
             <button type="button"
-                    class="btn btn-success btn-toggle-asset-out"
+                    class="btn-solid theme-success btn-toggle-asset-out"
                     id="btnAssetReturn"
                     <?= $asset['asset_status'] !== 'Keluar Perusahaan' ? 'hidden' : '' ?>>
                 Pengembalian
             </button>
 
             <button type="button"
-                    class="btn btn-warning"
-                    data-bs-toggle="modal"
+                    class="btn-solid theme-warning"
+                    data-bs-toggle="dialog"
                     data-bs-target="#editAssetModal">
                 Edit
             </button>
 
             <button type="button"
-                    class="btn btn-danger"
+                    class="btn-solid theme-danger"
                     id="btnDeleteAsset">
                 Hapus
             </button>
@@ -69,7 +69,7 @@
 
                 <!-- KOLOM KIRI -->
 
-                <div class="col-md-6">
+                <div class="md:col-6">
 
                     <table class="table table-borderless">
 
@@ -122,7 +122,7 @@
 
                 <!-- KOLOM KANAN -->
 
-                <div class="col-md-6">
+                <div class="md:col-6">
 
                     <table class="table table-borderless">
 
@@ -191,7 +191,7 @@
 
                 <strong>Deskripsi</strong>
 
-                <p class="text-muted mt-2 mb-0">
+                <p class="fg-2 mt-2 mb-0">
                     <?= nl2br(esc($asset['description'])) ?>
                 </p>
 
@@ -237,7 +237,7 @@
 
             <button type="button"
                     class="btn btn-sm btn-primary"
-                    data-bs-toggle="modal"
+                    data-bs-toggle="dialog"
                     data-bs-target="#mutasiModal">
                 + Mutasi
             </button>
@@ -324,74 +324,74 @@
                   action="<?= base_url('assets/update/' . $asset['id']) ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Edit Barang</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kode Barang</label>
                             <input type="text" name="asset_code" class="form-control" value="<?= esc($asset['asset_code']) ?>" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Nama Barang</label>
                             <input type="text" name="name" class="form-control" value="<?= esc($asset['name']) ?>" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kategori</label>
-                            <select name="category_id" class="form-select" required>
+                            <select name="category_id" class="form-control" required>
                                 <?php foreach ($categories as $category): ?>
                                     <option value="<?= $category['id'] ?>" <?= $category['id'] == $asset['category_id'] ? 'selected' : '' ?>><?= esc($category['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Unit</label>
-                            <select name="unit_id" class="form-select" required>
+                            <select name="unit_id" class="form-control" required>
                                 <?php foreach ($units as $unit): ?>
                                     <option value="<?= $unit['id'] ?>" <?= $unit['id'] == $asset['unit_id'] ? 'selected' : '' ?>><?= esc($unit['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Lokasi</label>
-                            <select name="location_id" class="form-select" disabled>
+                            <select name="location_id" class="form-control" disabled>
                                 <?php foreach ($locations as $location): ?>
                                     <option value="<?= $location['id'] ?>" <?= $location['id'] == $asset['location_id'] ? 'selected' : '' ?>><?= esc($location['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <div class="form-text">Lokasi diubah lewat Mutasi Aset agar tercatat di pergerakan stok.</div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Brand</label>
                             <input type="text" name="brand" class="form-control" value="<?= esc($asset['brand']) ?>">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Model</label>
                             <input type="text" name="model" class="form-control" value="<?= esc($asset['model']) ?>">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Serial Number</label>
                             <input type="text" name="serial_number" class="form-control" value="<?= esc($asset['serial_number']) ?>">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Tahun Perolehan</label>
                             <input type="number" name="acquisition_year" class="form-control" value="<?= esc($asset['acquisition_year']) ?>">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Harga Perolehan</label>
                             <input type="number" step="0.01" name="acquisition_price" class="form-control" value="<?= esc($asset['acquisition_price']) ?>">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kondisi</label>
-                            <select name="condition_status" class="form-select" required>
+                            <select name="condition_status" class="form-control" required>
                                 <option value="Baik" <?= $asset['condition_status'] === 'Baik' ? 'selected' : '' ?>>Baik</option>
                                 <option value="Rusak Ringan" <?= $asset['condition_status'] === 'Rusak Ringan' ? 'selected' : '' ?>>Rusak Ringan</option>
                                 <option value="Rusak Berat" <?= $asset['condition_status'] === 'Rusak Berat' ? 'selected' : '' ?>>Rusak Berat</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Status</label>
-                            <select name="asset_status" class="form-select" required>
+                            <select name="asset_status" class="form-control" required>
                                 <option value="Aktif" <?= $asset['asset_status'] === 'Aktif' ? 'selected' : '' ?>>Aktif</option>
                                 <option value="Dipinjam" <?= $asset['asset_status'] === 'Dipinjam' ? 'selected' : '' ?>>Dipinjam</option>
                                 <option value="Tidak Digunakan" <?= $asset['asset_status'] === 'Tidak Digunakan' ? 'selected' : '' ?>>Tidak Digunakan</option>
@@ -405,8 +405,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -436,12 +436,12 @@
                   action="<?= base_url('asset-mutations/store') ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Mutasi Barang</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-info py-2 mb-3">
+                    <div class="alert theme-info py-2 mb-3">
                         <strong><?= esc($asset['name']) ?></strong><br>
-                        <small class="text-muted">
+                        <small class="fg-2">
                             <?= esc($asset['asset_code']) ?>
                             â€” <?= esc($asset['location_name']) ?>
                         </small>
@@ -449,7 +449,7 @@
                     <input type="hidden" name="asset_id" value="<?= $asset['id'] ?>">
                     <div class="mb-3">
                         <label class="form-label">Lokasi Tujuan</label>
-                        <select name="to_location_id" id="mutasiToLocation" class="form-select" required>
+                        <select name="to_location_id" id="mutasiToLocation" class="form-control" required>
                             <option value="">-- Pilih Lokasi --</option>
                             <?php foreach ($locations as $location): ?>
                                 <option value="<?= $location['id'] ?>"><?= esc($location['name']) ?></option>
@@ -458,7 +458,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Unit Tujuan</label>
-                        <select name="to_unit_id" id="mutasiToUnit" class="form-select" required disabled>
+                        <select name="to_unit_id" id="mutasiToUnit" class="form-control" required disabled>
                             <option value="">-- Pilih Lokasi Terlebih Dahulu --</option>
                         </select>
                     </div>
@@ -476,8 +476,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Mutasi</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan Mutasi</button>
                 </div>
             </form>
         </div>
@@ -499,10 +499,10 @@
                   action="<?= base_url('assets/asset-out/' . $asset['id']) ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Barang Keluar Perusahaan</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-danger py-2 mb-3">
+                    <div class="alert theme-danger py-2 mb-3">
                         Barang akan dicatat keluar dari tanggung jawab perusahaan.
                     </div>
                     <div class="mb-3">
@@ -519,8 +519,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger">Ya, Keluar</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-danger">Ya, Keluar</button>
                 </div>
             </form>
         </div>
@@ -542,10 +542,10 @@
                   action="<?= base_url('assets/asset-return/' . $asset['id']) ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Pengembalian Barang</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-success py-2 mb-3">
+                    <div class="alert theme-success py-2 mb-3">
                         Barang kembali ke dalam tanggung jawab perusahaan.
                     </div>
                     <div class="mb-3">
@@ -558,8 +558,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success">Ya, Kembalikan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-success">Ya, Kembalikan</button>
                 </div>
             </form>
         </div>
@@ -619,7 +619,7 @@
 
         return '<a href="' + Inventaris.esc(Inventaris.baseUrl
                 + 'stock-movements/' + row.id) + '"'
-            + ' class="btn btn-sm btn-outline-secondary">Detail</a>';
+            + ' class="btn btn-sm btn-outline theme-secondary">Detail</a>';
     }
 
     var dtPergerakan = Inventaris.datatable('#tabel-pergerakan', {

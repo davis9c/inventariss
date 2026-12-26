@@ -8,7 +8,7 @@
     <div class="card shadow-sm mt-4">
         <div class="card-body">
 
-            <div class="alert alert-info">
+            <div class="alert theme-info">
                 <strong><?= esc($item['item_code']) ?></strong>
                 - <?= esc($item['name']) ?>
                 (Stok saat ini:
@@ -24,7 +24,7 @@
 
                 <?php if (session()->getFlashdata('error')): ?>
 
-                    <div class="alert alert-danger">
+                    <div class="alert theme-danger">
                         <?= esc(session()->getFlashdata('error')) ?>
                     </div>
 
@@ -33,11 +33,11 @@
                 <div class="row">
 
                     <!-- Jenis -->
-                    <div class="col-md-3 mb-3">
+                    <div class="md:col-3 mb-3">
                         <label class="form-label">Jenis Penyesuaian</label>
 
                         <select name="adjustment_type"
-                            class="form-select <?= isset($errors['adjustment_type']) ? 'is-invalid' : '' ?>"
+                            class="form-control <?= isset($errors['adjustment_type']) ? 'is-invalid' : '' ?>"
                             required>
 
                             <option value="Naik"
@@ -60,7 +60,7 @@
                     </div>
 
                     <!-- Jumlah -->
-                    <div class="col-md-3 mb-3">
+                    <div class="md:col-3 mb-3">
                         <label class="form-label">Jumlah</label>
 
                         <input type="number"
@@ -78,7 +78,7 @@
                     </div>
 
                     <!-- Tanggal -->
-                    <div class="col-md-3 mb-3">
+                    <div class="md:col-3 mb-3">
                         <label class="form-label">Tanggal Transaksi</label>
 
                         <input type="date"
@@ -95,7 +95,7 @@
                     </div>
 
                     <!-- Alasan -->
-                    <div class="col-md-3 mb-3">
+                    <div class="md:col-3 mb-3">
                         <label class="form-label">Alasan</label>
 
                         <input type="text"
@@ -115,12 +115,12 @@
                 </div>
 
                 <button type="submit"
-                    class="btn btn-warning">
+                    class="btn-solid theme-warning">
                     Simpan Penyesuaian
                 </button>
 
-                <a href="<?= base_url('stock-items/' . $item['id']) ?>"
-                    class="btn btn-secondary">
+                <a href="<?= base_url('stock-items/' . $item['public_id']) ?>"
+                    class="btn-solid theme-secondary">
                     Batal
                 </a>
 

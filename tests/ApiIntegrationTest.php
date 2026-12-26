@@ -1,5 +1,6 @@
 <?php
 
+use App\Libraries\PublicId;
 use App\Models\ApiKeyModel;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -27,6 +28,8 @@ final class ApiIntegrationTest extends CIUnitTestCase
     private int $locationId = 0;
     private int $assetBaikId = 0;
     private int $assetRusakId = 0;
+    /** @var list<int> */
+    private array $createdKeyIds = [];
 
     protected function setUp(): void
     {
@@ -68,8 +71,40 @@ final class ApiIntegrationTest extends CIUnitTestCase
         ]);
     }
 
+    protected function tearDown(): void
+    {
+        $db = db_connect();
+
+        if ($this->createdKeyIds !== []) {
+            $db->table('api_keys')->whereIn('id', $this->createdKeyIds)->delete();
+        }
+
+        $assetIds = array_filter([$this->assetBaikId, $this->assetRusakId]);
+        if ($assetIds !== []) {
+            $db->table('assets')->whereIn('id', $assetIds)->delete();
+        }
+
+        if ($this->categoryId > 0) {
+            $db->table('categories')->where('id', $this->categoryId)->delete();
+        }
+        if ($this->unitId > 0) {
+            $db->table('units')->where('id', $this->unitId)->delete();
+        }
+        if ($this->locationId > 0) {
+            $db->table('locations')->where('id', $this->locationId)->delete();
+        }
+
+        parent::tearDown();
+    }
+
     private function insert(string $table, array $data): int
     {
+        if ($table === 'assets') {
+            $data['public_id'] = PublicId::asset();
+        } elseif ($table === 'stock_items') {
+            $data['public_id'] = PublicId::stockItem();
+        }
+
         $db = db_connect();
         $db->table($table)->insert($data);
 
@@ -78,7 +113,7 @@ final class ApiIntegrationTest extends CIUnitTestCase
 
     private function createKey(string $plain, array $overrides = []): int
     {
-        return (int) (new ApiKeyModel())->insert(array_merge([
+        $id = (int) (new ApiKeyModel())->insert(array_merge([
             'name'                  => 'APP Maintenance',
             'scopes'                => 'assets.read,assets.condition',
             'key_prefix'            => substr($plain, 0, 12),
@@ -91,6 +126,9 @@ final class ApiIntegrationTest extends CIUnitTestCase
             'rate_count'            => 0,
             'request_count'         => 0,
         ], $overrides), true);
+        $this->createdKeyIds[] = $id;
+
+        return $id;
     }
 
     private function loginAs(array $roles): void
@@ -387,7 +425,8 @@ final class ApiIntegrationTest extends CIUnitTestCase
             ]);
         $created->assertStatus(200);
         $createdJson = json_decode($created->getJSON(), true);
-        $keyId = $createdJson['data']['id'];
+        $keyId = (int) $createdJson['data']['id'];
+        $this->createdKeyIds[] = $keyId;
 
         $updated = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->post('/api-keys/update/' . $keyId, [

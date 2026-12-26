@@ -137,8 +137,8 @@ $routes->group(
         $routes->get('export', 'Asset::export');
         $routes->post('store', 'Asset::store');
         $routes->get('edit/(:num)', 'Asset::edit/$1');
-        $routes->get('(:num)', 'Asset::show/$1');
-        $routes->get('(:num)/report', 'Asset::report/$1');
+        $routes->get('(:segment)', 'Asset::show/$1');
+        $routes->get('(:segment)/report', 'Asset::report/$1');
         $routes->post('update/(:num)', 'Asset::update/$1');
         $routes->post('delete/(:num)', 'Asset::delete/$1');
         $routes->get('asset-out/(:num)', 'Asset::assetOut/$1');
@@ -280,8 +280,8 @@ $routes->group(
         $routes->post('(:num)/images', 'StockItem::uploadItemImage/$1');
         $routes->post('images/(:num)/delete', 'StockItem::deleteItemImage/$1');
 
-        $routes->get('(:num)', 'StockItem::show/$1');
-        $routes->get('(:num)/report', 'StockItem::report/$1');
+        $routes->get('(:segment)', 'StockItem::show/$1');
+        $routes->get('(:segment)/report', 'StockItem::report/$1');
     }
 );
 

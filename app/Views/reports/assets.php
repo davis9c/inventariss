@@ -6,7 +6,7 @@
     <div class="mb-4">
         <h3>Laporan Inventaris</h3>
 
-        <p class="text-muted mb-0">
+        <p class="fg-2 mb-0">
             Daftar barang / aset inventaris.
         </p>
     </div>
@@ -23,7 +23,7 @@
                 <div class="row">
 
                     <!-- Lokasi -->
-                    <div class="col-md-3 mb-3">
+                    <div class="md:col-3 mb-3">
 
                         <label class="form-label">
                             Lokasi
@@ -31,7 +31,7 @@
 
                         <select name="location_id"
                             data-filter
-                            class="form-select">
+                            class="form-control">
 
                             <option value="">
                                 Semua Lokasi
@@ -56,7 +56,7 @@
 
 
                     <!-- Kategori -->
-                    <div class="col-md-3 mb-3">
+                    <div class="md:col-3 mb-3">
 
                         <label class="form-label">
                             Kategori
@@ -64,7 +64,7 @@
 
                         <select name="category_id"
                             data-filter
-                            class="form-select">
+                            class="form-control">
 
                             <option value="">
                                 Semua Kategori
@@ -89,7 +89,7 @@
 
 
                     <!-- Kondisi -->
-                    <div class="col-md-3 mb-3">
+                    <div class="md:col-3 mb-3">
 
                         <label class="form-label">
                             Kondisi
@@ -97,7 +97,7 @@
 
                         <select name="condition_status"
                             data-filter
-                            class="form-select">
+                            class="form-control">
 
                             <option value="">
                                 Semua Kondisi
@@ -130,7 +130,7 @@
 
 
                     <!-- Status -->
-                    <div class="col-md-3 mb-3">
+                    <div class="md:col-3 mb-3">
 
                         <label class="form-label">
                             Status Aset
@@ -138,7 +138,7 @@
 
                         <select name="asset_status"
                             data-filter
-                            class="form-select">
+                            class="form-control">
 
                             <option value="">
                                 Semua Status
@@ -168,26 +168,26 @@
                 <div>
 
                     <button type="submit"
-                        class="btn btn-primary">
+                        class="btn-solid theme-primary">
 
                         Tampilkan
 
                     </button>
 
                     <a href="<?= base_url('reports/assets') ?>"
-                        class="btn btn-secondary">
+                        class="btn-solid theme-secondary">
 
                         Reset
 
                     </a>
 
                     <div class="dropdown d-inline-block">
-                        <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                        <button type="button" class="btn-outline theme-success" data-bs-toggle="menu">
                             Export
                         </button>
-                        <ul class="dropdown-menu">
-                            <li><button type="button" class="dropdown-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
-                            <li><button type="button" class="dropdown-item" data-export-format="csv">CSV (.csv)</button></li>
+                        <ul class="menu">
+                            <li><button type="button" class="menu-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
+                            <li><button type="button" class="menu-item" data-export-format="csv">CSV (.csv)</button></li>
                         </ul>
                     </div>
 
@@ -201,7 +201,7 @@
 
 
     <!-- Ringkasan -->
-    <div class="alert alert-light border">
+    <div class="alert theme-light border">
 
         <strong>
             Total aset:
@@ -266,7 +266,7 @@
                 render: function(row) {
                     var html = Inventaris.esc(row.name);
                     if (row.serial_number) {
-                        html += '<br><small class="text-muted">SN: ' + Inventaris.esc(row.serial_number) + '</small>';
+                        html += '<br><small class="fg-2">SN: ' + Inventaris.esc(row.serial_number) + '</small>';
                     }
                     return html;
                 }
@@ -288,7 +288,7 @@
                         if (row.room) {
                             sub += ' - ' + Inventaris.esc(row.room);
                         }
-                        html += '<br><small class="text-muted">' + sub + '</small>';
+                        html += '<br><small class="fg-2">' + sub + '</small>';
                     }
                     return html;
                 }
@@ -299,7 +299,7 @@
                     if (data === 'Baik') {
                         return '<span class="badge bg-success">Baik</span>';
                     } else if (data === 'Rusak Ringan') {
-                        return '<span class="badge bg-warning text-dark">Rusak Ringan</span>';
+                        return '<span class="badge bg-warning fg-1">Rusak Ringan</span>';
                     } else {
                         return '<span class="badge bg-danger">' + Inventaris.esc(data) + '</span>';
                     }

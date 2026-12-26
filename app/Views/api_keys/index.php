@@ -11,22 +11,22 @@ $scopeOptions = ApiKeyModel::SCOPES;
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3>API Key</h3>
-            <p class="text-muted mb-0">Kelola kunci integrasi untuk aplikasi eksternal (APP Maintenance).</p>
+            <p class="fg-2 mb-0">Kelola kunci integrasi untuk aplikasi eksternal (APP Maintenance).</p>
         </div>
 
-        <button type="button" class="btn btn-primary" id="btnCreateKey">
+        <button type="button" class="btn-solid theme-primary" id="btnCreateKey">
             + Buat API Key
         </button>
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success">
+        <div class="alert theme-success">
             <?= esc(session()->getFlashdata('success')) ?>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger">
+        <div class="alert theme-danger">
             <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
@@ -62,7 +62,7 @@ $scopeOptions = ApiKeyModel::SCOPES;
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Buat API Key</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -100,13 +100,13 @@ $scopeOptions = ApiKeyModel::SCOPES;
                         <input type="datetime-local" name="expires_at" class="form-control" required>
                         <div class="form-text">Key tidak bisa dipakai setelah tanggal ini.</div>
                     </div>
-                    <div class="alert alert-warning mb-0 small">
+                    <div class="alert theme-warning mb-0 small">
                         Nilai key hanya ditampilkan satu kali setelah dibuat. Simpan di tempat aman.
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Buat Key</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Buat Key</button>
                 </div>
             </form>
         </div>
@@ -120,7 +120,7 @@ $scopeOptions = ApiKeyModel::SCOPES;
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Edit API Key</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -158,8 +158,8 @@ $scopeOptions = ApiKeyModel::SCOPES;
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -171,19 +171,19 @@ $scopeOptions = ApiKeyModel::SCOPES;
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">API Key Baru</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-warning small">
+                <div class="alert theme-warning small">
                     Salin key ini sekarang. Setelah modal ditutup, nilainya tidak bisa dilihat lagi.
                 </div>
                 <div class="input-group">
                     <input type="text" id="newKeyValue" class="form-control font-monospace" readonly>
-                    <button type="button" class="btn btn-outline-secondary" id="btnCopyNewKey">Salin</button>
+                    <button type="button" class="btn-outline theme-secondary" id="btnCopyNewKey">Salin</button>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Selesai</button>
+                <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">Selesai</button>
             </div>
         </div>
     </div>
@@ -251,7 +251,7 @@ $scopeOptions = ApiKeyModel::SCOPES;
             { data: null, orderable: false, searchable: false, render: function (d, type, row) {
                 var active = Number(row.is_active) === 1;
                 return '<button type="button" class="btn btn-sm btn-warning btn-edit" data-id="' + row.id + '">Edit</button> ' +
-                    '<button type="button" class="btn btn-sm btn-outline-secondary btn-toggle" data-id="' + row.id +
+                    '<button type="button" class="btn btn-sm btn-outline theme-secondary btn-toggle" data-id="' + row.id +
                     '" data-active="' + (active ? '1' : '0') + '">' + (active ? 'Nonaktifkan' : 'Aktifkan') + '</button> ' +
                     '<button type="button" class="btn btn-sm btn-danger btn-delete" data-id="' + row.id +
                     '" data-name="' + Inventaris.esc(row.name) + '">Hapus</button>';

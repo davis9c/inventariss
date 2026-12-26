@@ -8,12 +8,12 @@
     <div class="card shadow-sm mt-4">
         <div class="card-body">
 
-            <div class="alert alert-info">
+            <div class="alert theme-info">
                 <strong><?= esc($asset['asset_code']) ?></strong>
                 - <?= esc($asset['name']) ?>
             </div>
 
-            <p class="text-muted">
+            <p class="fg-2">
                 Barang yang sebelumnya keluar dari tanggung jawab perusahaan
                 dikembalikan ke lokasi semula dan kembali berstatus aktif.
             </p>
@@ -27,7 +27,7 @@
 
                 <?php if (session()->getFlashdata('error')): ?>
 
-                    <div class="alert alert-danger">
+                    <div class="alert theme-danger">
                         <?= esc(session()->getFlashdata('error')) ?>
                     </div>
 
@@ -36,7 +36,7 @@
                 <div class="row">
 
                     <!-- Tanggal -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Tanggal Kembali</label>
 
                         <input type="date"
@@ -53,7 +53,7 @@
                     </div>
 
                     <!-- Keterangan -->
-                    <div class="col-md-8 mb-3">
+                    <div class="md:col-8 mb-3">
                         <label class="form-label">Keterangan</label>
 
                         <input type="text"
@@ -66,12 +66,12 @@
                 </div>
 
                 <button type="submit"
-                    class="btn btn-success">
+                    class="btn-solid theme-success">
                     Simpan Pengembalian
                 </button>
 
-                <a href="<?= base_url('assets/' . $asset['id']) ?>"
-                    class="btn btn-secondary">
+                <a href="<?= base_url('assets/' . $asset['public_id']) ?>"
+                    class="btn-solid theme-secondary">
                     Batal
                 </a>
 

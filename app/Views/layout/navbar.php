@@ -8,7 +8,7 @@ $canManageLocation = $isSuperAdmin || in_array('Admin Inventaris', $roles) || in
 $canReport = $isSuperAdmin || in_array('Manajemen', $roles) || in_array('Auditor', $roles);
 
 /**
- * Render satu grup menu sebagai dropdown Bootstrap.
+ * Render satu grup menu sebagai menu Bootstrap 6.
  *
  * Toggle mendapat .active bila salah satu item di dalamnya sedang aktif,
  * supaya posisi menu tetap terbaca walau grupnya tertutup.
@@ -29,23 +29,24 @@ $navGroup = function (string $label, array $items) use ($seg1): void {
         }
     }
 
-    echo '<li class="nav-item dropdown">'
-        . '<a class="nav-link dropdown-toggle' . ($groupActive ? ' active' : '') . '"'
-        . ' href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">'
+    echo '<li class="nav-item">'
+        . '<button class="nav-link' . ($groupActive ? ' active' : '') . '"'
+        . ' type="button" data-bs-toggle="menu" aria-expanded="false">'
         . esc($label)
-        . '</a>'
-        . '<ul class="dropdown-menu">';
+        . '</button>'
+        . '<div class="menu">';
 
     foreach ($items as [$segment, $itemLabel, $url]) {
-        echo '<li><a class="dropdown-item' . ($seg1 === $segment ? ' active' : '') . '"'
-            . ' href="' . esc($url) . '">' . esc($itemLabel) . '</a></li>';
+        echo '<a class="menu-item' . ($seg1 === $segment ? ' active' : '') . '"'
+            . ' href="' . esc($url) . '">' . esc($itemLabel) . '</a>';
     }
 
-    echo '</ul></li>';
+    echo '</div></li>';
 };
 
-// ─── Grup: Inventaris ────────────────────────────────────────────
-$inventaris = [];
+// ─── Menu: Inventaris (top-level) + Transaksi (grup) ─────────────
+$inventarisTop = [];
+$transaksi = [];
 if ($canManageAsset) {
     // Badge jumlah permintaan mutasi pending (masuk ke lokasi user)
     $pendingTransferCount = 0;
@@ -67,9 +68,11 @@ if ($canManageAsset) {
         $transferLabel .= ' (' . $pendingTransferCount . ')';
     }
 
-    $inventaris = [
+    $inventarisTop = [
         ['assets', 'Barang / Aset', base_url('assets')],
         ['stock-items', 'Barang Stok', base_url('stock-items')],
+    ];
+    $transaksi = [
         ['asset-mutations', 'Mutasi Aset', base_url('asset-mutations')],
         ['transfer-requests', $transferLabel, base_url('transfer-requests')],
         ['stock-movements', 'Stock Movement', base_url('stock-movements')],
@@ -120,95 +123,88 @@ if ($isSuperAdmin) {
 }
 ?>
 
-<!-- Topbar: seluruh navigasi memakai komponen navbar + dropdown Bootstrap -->
-<nav class="navbar navbar-expand-xl bg-body border-bottom sticky-top">
+<!-- Topbar: navbar Bootstrap 6 (drawer) -->
+<nav class="navbar xl:navbar-expand bg-body border-bottom sticky-top">
     <div class="container-fluid">
 
         <a class="navbar-brand fw-bold" href="<?= base_url('dashboard') ?>">
             <i class="bi bi-box-seam me-2"></i>INVENTARIS
         </a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appNav"
+        <button class="btn-icon navbar-toggler" type="button" data-app-drawer-toggle
             aria-controls="appNav" aria-expanded="false" aria-label="Tampilkan menu">
-            <span class="navbar-toggler-icon"></span>
+            <span class="navbar-toggler-icon" aria-hidden="true"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="appNav">
-            <ul class="navbar-nav me-auto">
+        <dialog class="drawer drawer-end" id="appNav" aria-labelledby="appNavLabel">
+            <div class="drawer-header">
+                <h5 class="drawer-title" id="appNavLabel">Menu</h5>
+                <button type="button" class="btn-close" data-app-drawer-dismiss aria-label="Tutup"></button>
+            </div>
+            <div class="drawer-body mb-2 xl:mb-0">
+                <ul class="nav navbar-nav me-auto">
 
-                <li class="nav-item">
-                    <a class="nav-link<?= $seg1 === 'dashboard' ? ' active' : '' ?>" href="<?= base_url('dashboard') ?>">
-                        Dashboard
-                    </a>
-                </li>
+                    <?php foreach ($inventarisTop as [$segment, $itemLabel, $url]): ?>
+                        <li class="nav-item">
+                            <a class="nav-link<?= $seg1 === $segment ? ' active' : '' ?>" href="<?= esc($url) ?>">
+                                <?= esc($itemLabel) ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                    <?php $navGroup('Transaksi', $transaksi); ?>
+                    <?php $navGroup('Master Data', $masterData); ?>
+                    <?php $navGroup('Laporan', $laporan); ?>
+                    <?php $navGroup('Bantuan', $bantuan); ?>
+                    <?php $navGroup('Administrasi', $administrasi); ?>
 
-                <?php foreach ($inventaris as [$segment, $itemLabel, $url]): ?>
+                </ul>
+
+                <ul class="nav navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link<?= $seg1 === $segment ? ' active' : '' ?>" href="<?= esc($url) ?>">
-                            <?= esc($itemLabel) ?>
-                        </a>
-                    </li>
-                <?php endforeach; ?>
-                <?php $navGroup('Master Data', $masterData); ?>
-                <?php $navGroup('Laporan', $laporan); ?>
-                <?php $navGroup('Bantuan', $bantuan); ?>
-                <?php $navGroup('Administrasi', $administrasi); ?>
-
-            </ul>
-
-            <ul class="navbar-nav">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="themeDropdown" role="button"
-                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="Pilih tema tampilan">
-                        <i class="bi bi-circle-half" id="themeIcon"></i>
-                        <span class="d-none d-xl-inline ms-1 text-body-secondary small" id="themeLabel">Sistem</span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="themeDropdown">
-                        <li>
-                            <button type="button" class="dropdown-item d-flex align-items-center"
+                        <button class="nav-link" type="button" id="themeDropdown"
+                            data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false" aria-label="Pilih tema tampilan">
+                            <i class="bi bi-circle-half" id="themeIcon"></i>
+                            <span class="d-none xl:d-inline ms-1 fg-2 small" id="themeLabel">Sistem</span>
+                        </button>
+                        <div class="menu" aria-labelledby="themeDropdown">
+                            <button type="button" class="menu-item d-flex align-items-center"
                                 data-theme-option="light">
                                 <i class="bi bi-sun me-2"></i>
                                 <span>Terang</span>
                                 <i class="bi bi-check2 ms-auto theme-check invisible"></i>
                             </button>
-                        </li>
-                        <li>
-                            <button type="button" class="dropdown-item d-flex align-items-center"
+                            <button type="button" class="menu-item d-flex align-items-center"
                                 data-theme-option="dark">
                                 <i class="bi bi-moon-stars me-2"></i>
                                 <span>Gelap</span>
                                 <i class="bi bi-check2 ms-auto theme-check invisible"></i>
                             </button>
-                        </li>
-                        <li>
-                            <button type="button" class="dropdown-item d-flex align-items-center"
+                            <button type="button" class="menu-item d-flex align-items-center"
                                 data-theme-option="auto">
                                 <i class="bi bi-circle-half me-2"></i>
                                 <span>Ikuti Sistem</span>
                                 <i class="bi bi-check2 ms-auto theme-check invisible"></i>
                             </button>
-                        </li>
-                    </ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                        data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-person-circle"></i>
-                        <span class="d-none d-xl-inline ms-1 text-body-secondary small">
-                            <?= esc(session()->get('name') ?? session()->get('username') ?? 'User') ?>
-                        </span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" type="button" id="userDropdown"
+                            data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i>
+                            <span class="d-none xl:d-inline ms-1 fg-2 small">
+                                <?= esc(session()->get('name') ?? session()->get('username') ?? 'User') ?>
+                            </span>
+                        </button>
+                        <div class="menu" aria-labelledby="userDropdown">
+                            <a class="menu-item" href="#" data-bs-toggle="dialog" data-bs-target="#logoutModal">
                                 <i class="bi bi-box-arrow-right me-2"></i>
                                 Logout
                             </a>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </dialog>
 
     </div>
 </nav>

@@ -8,7 +8,7 @@
     <div class="card shadow-sm mt-4">
         <div class="card-body">
 
-            <div class="alert alert-info">
+            <div class="alert theme-info">
                 <strong><?= esc($item['item_code']) ?></strong>
                 - <?= esc($item['name']) ?>
                 (Stok saat ini:
@@ -24,7 +24,7 @@
 
                 <?php if (session()->getFlashdata('error')): ?>
 
-                    <div class="alert alert-danger">
+                    <div class="alert theme-danger">
                         <?= esc(session()->getFlashdata('error')) ?>
                     </div>
 
@@ -33,7 +33,7 @@
                 <div class="row">
 
                     <!-- Jumlah -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Jumlah Keluar</label>
 
                         <input type="number"
@@ -53,7 +53,7 @@
                     </div>
 
                     <!-- Tanggal -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Tanggal Transaksi</label>
 
                         <input type="date"
@@ -70,7 +70,7 @@
                     </div>
 
                     <!-- Keterangan -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Keterangan</label>
 
                         <input type="text"
@@ -83,12 +83,12 @@
                 </div>
 
                 <button type="submit"
-                    class="btn btn-danger">
+                    class="btn-solid theme-danger">
                     Simpan Stok Keluar
                 </button>
 
-                <a href="<?= base_url('stock-items/' . $item['id']) ?>"
-                    class="btn btn-secondary">
+                <a href="<?= base_url('stock-items/' . $item['public_id']) ?>"
+                    class="btn-solid theme-secondary">
                     Batal
                 </a>
 

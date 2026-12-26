@@ -31,7 +31,7 @@ $documentCount  = is_array($documents) ? count($documents) : 0;
         <?php if ($documentCount < $documentLimit): ?>
             <button type="button"
                     class="btn btn-sm btn-primary"
-                    data-bs-toggle="modal"
+                    data-bs-toggle="dialog"
                     data-bs-target="#uploadDokumenModal">
                 + Unggah Dokumen
             </button>
@@ -45,7 +45,7 @@ $documentCount  = is_array($documents) ? count($documents) : 0;
 
             <?php if ($documentCount === 0): ?>
 
-                <div class="text-muted">
+                <div class="fg-2">
                     Belum ada dokumen terlampir. Unggah bukti pembelian,
                     sertifikat, surat jalan, atau dokumen garansi di sini.
                 </div>
@@ -58,12 +58,12 @@ $documentCount  = is_array($documents) ? count($documents) : 0;
                         <?php
                         $isImage = in_array($doc['mime_type'], ['image/jpeg', 'image/png'], true);
                         $badge   = match ($doc['extension']) {
-                            'pdf'         => ['PDF', 'text-bg-danger'],
+                            'pdf'         => ['PDF', 'theme-danger bg-danger fg-white'],
                             'jpg', 'jpeg', 'png' => ['GAMBAR', 'text-bg-primary'],
                             default       => [strtoupper($doc['extension']), 'text-bg-secondary'],
                         };
                         ?>
-                        <div class="col-md-6 col-lg-4">
+                        <div class="md:col-6 lg:col-4">
                             <div class="border rounded p-3 h-100 d-flex flex-column">
 
                                 <?php if ($isImage): ?>
@@ -76,16 +76,16 @@ $documentCount  = is_array($documents) ? count($documents) : 0;
                                 <div class="mb-2">
                                     <span class="badge <?= esc($badge[1]) ?>"><?= esc($badge[0]) ?></span>
                                     <span class="d-block fw-semibold small"><?= esc($doc['title']) ?></span>
-                                    <span class="text-muted small"><?= esc($doc['original_name']) ?></span>
+                                    <span class="fg-2 small"><?= esc($doc['original_name']) ?></span>
                                 </div>
 
                                 <?php if (! empty($doc['description'])): ?>
-                                    <div class="small text-muted mb-2">
+                                    <div class="small fg-2 mb-2">
                                         <?= esc($doc['description']) ?>
                                     </div>
                                 <?php endif; ?>
 
-                                <div class="text-muted small mb-2">
+                                <div class="fg-2 small mb-2">
                                     <?= esc(document_size_label((int) $doc['size_bytes'])) ?>
                                     &middot; <?= esc($doc['uploader_name'] ?? '-') ?>
                                     <?php if (! empty($doc['created_at'])): ?>
@@ -95,13 +95,13 @@ $documentCount  = is_array($documents) ? count($documents) : 0;
 
                                 <div class="mt-auto d-flex gap-2">
                                     <a href="<?= base_url($documentBase . '/documents/' . (int) $doc['id']) ?>"
-                                       class="btn btn-sm btn-outline-primary"
+                                       class="btn btn-sm btn-outline theme-primary"
                                        target="_blank"
                                        rel="noopener">
                                         Lihat
                                     </a>
                                     <button type="button"
-                                            class="btn btn-sm btn-outline-danger btn-delete-dokumen"
+                                            class="btn btn-sm btn-outline theme-danger btn-delete-dokumen"
                                             data-id="<?= (int) $doc['id'] ?>"
                                             data-name="<?= esc($doc['title']) ?>">
                                         Hapus
@@ -119,7 +119,7 @@ $documentCount  = is_array($documents) ? count($documents) : 0;
         </div>
 
         <?php if ($documentCount > 0): ?>
-            <div class="text-muted small mt-3">
+            <div class="fg-2 small mt-3">
                 <?= esc((string) $documentCount) ?> dari
                 <?= esc((string) $documentLimit) ?> dokumen terpakai.
             </div>

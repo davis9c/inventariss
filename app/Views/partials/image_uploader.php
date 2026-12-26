@@ -40,12 +40,12 @@ $imageQuality     = (float) ($imageConfig->jpegQuality ?? 0.82);
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Tambah Gambar <?= esc($imageOwner) ?></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
 
                     <div class="mb-3">
-                        <label class="form-label" for="gambarJudul">Judul <span class="text-danger">*</span></label>
+                        <label class="form-label" for="gambarJudul">Judul <span class="fg-danger">*</span></label>
                         <input type="text"
                                class="form-control"
                                id="gambarJudul"
@@ -66,14 +66,14 @@ $imageQuality     = (float) ($imageConfig->jpegQuality ?? 0.82);
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label" for="gambarInput">Gambar <span class="text-danger">*</span></label>
+                        <label class="form-label" for="gambarInput">Gambar <span class="fg-danger">*</span></label>
                         <input class="form-control"
                                type="file"
                                id="gambarInput"
                                name="image"
                                required
                                accept="image/jpeg,image/png">
-                        <small class="text-muted">
+                        <small class="fg-2">
                             JPG atau PNG. Gambar dikecilkan otomatis sebelum diunggah,
                             maksimal <?= esc(document_size_label($imageMaxOut)) ?>.
                         </small>
@@ -81,11 +81,11 @@ $imageQuality     = (float) ($imageConfig->jpegQuality ?? 0.82);
 
                     <div class="mb-3">
                         <button type="button"
-                                class="btn btn-outline-secondary btn-sm"
+                                class="btn-outline theme-secondary btn-sm"
                                 id="gambarAmbilKameraBtn">
                             <i class="bi bi-camera"></i> Ambil dari Kamera
                         </button>
-                        <small class="text-muted ms-2">
+                        <small class="fg-2 ms-2">
                             Gunakan kamera perangkat untuk mengambil foto langsung.
                         </small>
                     </div>
@@ -99,23 +99,23 @@ $imageQuality     = (float) ($imageConfig->jpegQuality ?? 0.82);
                                class="w-100 rounded border bg-dark"
                                style="max-height: 260px; object-fit: cover;"></video>
                         <div class="d-flex gap-2 mt-2">
-                            <button type="button" class="btn btn-primary btn-sm" id="gambarKameraCaptureBtn">
+                            <button type="button" class="btn-solid theme-primary btn-sm" id="gambarKameraCaptureBtn">
                                 <i class="bi bi-camera-fill"></i> Ambil Foto
                             </button>
-                            <button type="button" class="btn btn-secondary btn-sm" id="gambarKameraTutupBtn">
+                            <button type="button" class="btn-solid theme-secondary btn-sm" id="gambarKameraTutupBtn">
                                 Tutup
                             </button>
                         </div>
                         <canvas id="gambarKameraCanvas" class="d-none"></canvas>
                     </div>
 
-                    <div id="gambarInfo" class="small text-muted mb-2"></div>
-                    <div id="gambarError" class="alert alert-danger d-none" role="alert"></div>
+                    <div id="gambarInfo" class="small fg-2 mb-2"></div>
+                    <div id="gambarError" class="alert theme-danger d-none" role="alert"></div>
 
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Unggah</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Unggah</button>
                 </div>
             </form>
         </div>
@@ -290,7 +290,7 @@ $imageQuality     = (float) ($imageConfig->jpegQuality ?? 0.82);
     // Hentikan kamera saat modal ditutup.
     var modalEl = document.getElementById('uploadGambarModal');
     if (modalEl) {
-        modalEl.addEventListener('hidden.bs.modal', stopCamera);
+        modalEl.addEventListener('hidden.bs.dialog', stopCamera);
     }
 
     input.addEventListener('change', function () {

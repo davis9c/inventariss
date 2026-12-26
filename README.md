@@ -530,6 +530,21 @@ php spark migrate:rollback
 php spark migrate:status
 ```
 
+### Menjalankan Test
+
+PHPUnit memakai database MySQL terpisah dengan nama database utama ditambah
+`_test`. Buat database tersebut satu kali menggunakan kredensial dari `.env`,
+lalu jalankan test:
+
+```bash
+# Contoh jika database utama bernama inventaris
+php spark db:create inventaris_test
+composer test
+```
+
+Test dapat mereset seluruh schema dan data pada database `_test`. Jangan
+mengarahkannya ke database development atau production.
+
 ### Seed Database
 
 ```bash

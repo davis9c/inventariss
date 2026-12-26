@@ -29,7 +29,7 @@ $imageFree    = max(0, $imageLimit - $imageCount);
         <?php if ($imageFree > 0): ?>
             <button type="button"
                     class="btn btn-sm btn-primary"
-                    data-bs-toggle="modal"
+                    data-bs-toggle="dialog"
                     data-bs-target="#uploadGambarModal">
                 + Tambah Gambar
             </button>
@@ -40,7 +40,7 @@ $imageFree    = max(0, $imageLimit - $imageCount);
 
         <?php if ($imageCount === 0): ?>
 
-            <div class="text-muted">
+            <div class="fg-2">
                 Belum ada gambar. Tambahkan foto barang agar lebih mudah
                 dikenali saat memilih atau memindahkan barang.
             </div>
@@ -49,7 +49,7 @@ $imageFree    = max(0, $imageLimit - $imageCount);
 
             <div class="row g-3">
                 <?php foreach ($images as $img): ?>
-                    <div class="col-6 col-md-4 col-lg-3">
+                    <div class="col-6 md:col-4 lg:col-3">
                         <div class="border rounded p-2 h-100 d-flex flex-column">
                             <img src="<?= base_url($imageBase . '/images/' . (int) $img['id']) ?>"
                                  class="img-fluid rounded mb-2 w-100"
@@ -61,13 +61,13 @@ $imageFree    = max(0, $imageLimit - $imageCount);
                                 </span>
                             </div>
                             <?php if (! empty($img['description'])): ?>
-                                <div class="small text-muted mb-2">
+                                <div class="small fg-2 mb-2">
                                     <?= esc($img['description']) ?>
                                 </div>
                             <?php else: ?>
                                 <div class="mb-2"></div>
                             <?php endif; ?>
-                            <div class="text-muted small mb-2">
+                            <div class="fg-2 small mb-2">
                                 <?= esc(document_size_label((int) $img['size_bytes'])) ?>
                                 <?php if (! empty($img['uploader_name'])): ?>
                                     &middot; <?= esc($img['uploader_name']) ?>
@@ -75,11 +75,11 @@ $imageFree    = max(0, $imageLimit - $imageCount);
                             </div>
                             <div class="mt-auto d-flex gap-2">
                                 <a href="<?= base_url($imageBase . '/images/' . (int) $img['id']) ?>"
-                                   class="btn btn-sm btn-outline-primary"
+                                   class="btn btn-sm btn-outline theme-primary"
                                    target="_blank"
                                    rel="noopener">Lihat</a>
                                 <button type="button"
-                                        class="btn btn-sm btn-outline-danger btn-hapus-gambar"
+                                        class="btn btn-sm btn-outline theme-danger btn-hapus-gambar"
                                         data-id="<?= (int) $img['id'] ?>"
                                         data-title="<?= esc($img['title']) ?>">Hapus</button>
                             </div>
@@ -91,7 +91,7 @@ $imageFree    = max(0, $imageLimit - $imageCount);
         <?php endif; ?>
 
         <?php if ($imageCount > 0): ?>
-            <div class="text-muted small mt-3">
+            <div class="fg-2 small mt-3">
                 <?= esc((string) $imageCount) ?> dari <?= esc((string) $imageLimit) ?> gambar terpakai.
             </div>
         <?php endif; ?>

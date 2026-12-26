@@ -199,6 +199,19 @@ class Database extends Config
         // we don't overwrite live data on accident.
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
+            $database = $this->default['database'];
+
+            if ($database === '') {
+                throw new \LogicException(
+                    'Set database.default.database before running PHPUnit.'
+                );
+            }
+
+            $this->tests = array_merge($this->default, [
+                'database' => $database . '_test',
+                'DBPrefix' => '',
+                'pConnect' => false,
+            ]);
         }
     }
 }

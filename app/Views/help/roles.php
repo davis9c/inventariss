@@ -4,14 +4,14 @@
 <div class="mb-4">
 
     <h3>Panduan Akses</h3>
-    <p class="text-muted">
+    <p class="fg-2">
         Role apa saja yang ada, dan apa yang benar-benar bisa diakses masing-masing.
         Tabel di halaman ini digenerate dari konfigurasi route dan data role,
         jadi tidak perlu disunting manual.
     </p>
 
     <!-- ── Role Anda sendiri ─────────────────────────────────── -->
-    <div class="alert alert-info mt-4" role="alert">
+    <div class="alert theme-info mt-4" role="alert">
         <h6 class="alert-heading mb-2">Anda login sebagai</h6>
         <?php if (empty($myRoles)): ?>
             <p class="mb-0">
@@ -30,7 +30,7 @@
         <?php endif; ?>
     </div>
 
-    <div class="alert alert-warning mt-3" role="alert">
+    <div class="alert theme-warning mt-3" role="alert">
         <h6 class="alert-heading mb-2">Bacaan penting</h6>
         <p class="mb-0">
             Menu di navbar disembunyikan per role, tapi itu <strong>hanya tampilan</strong>.
@@ -64,7 +64,7 @@
                                 <td class="fw-semibold">
                                     <?= esc($r['name']) ?>
                                     <?php if (! empty($r['description'])): ?>
-                                        <div class="text-muted small fw-normal">
+                                        <div class="fg-2 small fw-normal">
                                             <?= esc($r['description']) ?>
                                         </div>
                                     <?php endif; ?>
@@ -77,9 +77,9 @@
                                 </td>
                                 <td>
                                     <?php if (in_array($r['name'], $myRoles, true)): ?>
-                                        <span class="badge text-bg-success">Ya</span>
+                                        <span class="badge theme-success bg-success fg-white">Ya</span>
                                     <?php else: ?>
-                                        <span class="text-muted">-</span>
+                                        <span class="fg-2">-</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>
@@ -87,7 +87,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="text-muted small mb-0 mt-2">
+            <p class="fg-2 small mb-0 mt-2">
                 Kolom <em>Fitur yang ditujukan</em> berasal dari
                 <code>DatabaseSeeder</code> (kolom
                 <code>roles.capabilities</code>) dan menyatakan
@@ -127,12 +127,12 @@
                                 </td>
                                 <td>
                                     <?php foreach ($row['verbs'] as $v): ?>
-                                        <span class="badge bg-light text-dark"><?= esc(strtoupper($v)) ?></span>
+                                        <span class="badge bg-light fg-1"><?= esc(strtoupper($v)) ?></span>
                                     <?php endforeach; ?>
                                 </td>
                                 <td>
                                     <?php if (empty($row['filters'])): ?>
-                                        <span class="badge text-bg-danger">tidak ada filter</span>
+                                        <span class="badge theme-danger bg-danger fg-white">tidak ada filter</span>
                                     <?php else: ?>
                                         <code><?= esc(implode(' + ', $row['filters'])) ?></code>
                                     <?php endif; ?>
@@ -209,7 +209,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="alert alert-danger mt-3 mb-0" role="alert">
+            <div class="alert theme-danger mt-3 mb-0" role="alert">
                 Konsekuensi praktis:
                 <ul class="mb-0">
                     <li>Manajemen dan Auditor <strong>bukan read-only</strong> — keduanya bisa menghapus kategori, lokasi, unit, dan aset.</li>
@@ -237,12 +237,12 @@
                 <li><strong>User tanpa baris di <code>user_locations</code></strong> — <strong>tidak bisa akses lokasi apa pun</strong></li>
                 <li><strong>User dengan baris di <code>user_locations</code></strong> — hanya lokasi tersebut</li>
             </ul>
-            <p class="text-muted small mb-0">
+            <p class="fg-2 small mb-0">
                 Lokasi efektif user dikelola lewat <strong>Profile Akses</strong> (menu Administrasi).
                 Satu user bisa punya beberapa profile; lokasi efektif = gabungan lokasi dari semua profile yang dipilih.
                 Profile yang kosong (tanpa lokasi) berarti user tidak bisa akses lokasi apa pun.
             </p>
-            <p class="text-muted small mb-0">
+            <p class="fg-2 small mb-0">
                 Diisi dari menu User Management → Edit → Lokasi yang Dapat Diakses.
             </p>
         </div>
@@ -274,12 +274,12 @@
                     </ul>
                 </li>
             </ol>
-            <p class="text-muted small mb-2">
+            <p class="fg-2 small mb-2">
                 Catatan: lokasi tujuan harus dapat diakses oleh user. Jika lokasi tujuan
                 berada di luar tanggung jawab Anda, konversi ditolak — pilih lokasi
                 yang sesuai atau minta pengelola lokasi tujuan.
             </p>
-            <p class="text-muted small mb-0">
+            <p class="fg-2 small mb-0">
                 Jika barang stok salah input dan harus dihapus tanpa riwayat, Super Admin
                 dapat menggunakan <strong>Nonaktifkan</strong> (soft delete) atau
                 <strong>Hapus Permanen</strong> (hanya jika kuantitas 0 dan tidak ada riwayat).
@@ -294,7 +294,7 @@
         </div>
         <div class="card-body">
 
-            <h6 class="text-danger">1. <code>/reports/assets</code> tidak punya filter</h6>
+            <h6 class="fg-danger">1. <code>/reports/assets</code> tidak punya filter</h6>
             <p class="mb-2">
                 Route ini berada di luar group route, jadi tidak memakai
                 <code>auth</code> maupun <code>role:</code>. Halaman tersebut
@@ -302,7 +302,7 @@
                 seluruh inventaris aset: kode, nama, kategori, unit, lokasi,
                 kondisi, dan status.
             </p>
-            <p class="text-muted small">
+            <p class="fg-2 small">
                 Daftar route tanpa filter dihitung otomatis oleh
                 <code>Help::unfilteredRoutes()</code>:
             </p>
@@ -316,7 +316,7 @@
                 <?php endif; ?>
             </ul>
 
-            <h6 class="text-danger">2. Fitur "approval" belum ada</h6>
+            <h6 class="fg-danger">2. Fitur "approval" belum ada</h6>
             <p class="mb-3">
                 Deskripsi role Manajemen menyebut "melakukan approval", tetapi
                 tidak ada alur persetujuan di aplikasi. Tidak ada controller,
@@ -326,7 +326,7 @@
                 <code>maintenances</code>, yang tidak pernah dibangun.
             </p>
 
-            <h6 class="text-danger">3. Master data tanpa validasi</h6>
+            <h6 class="fg-danger">3. Master data tanpa validasi</h6>
             <p class="mb-3">
                 <code>CategoryModel</code>, <code>UnitModel</code>, dan
                 <code>LocationModel</code> tidak punya aturan validasi, sehingga
@@ -335,7 +335,7 @@
                 bisa membuat master data tanpa batasan.
             </p>
 
-            <h6 class="text-danger">4. CSRF belum diaktifkan</h6>
+            <h6 class="fg-danger">4. CSRF belum diaktifkan</h6>
             <p class="mb-0">
                 Filter global <code>csrf</code> pada
                 <code>app/Config/Filters.php</code> masih dikomentari, sehingga

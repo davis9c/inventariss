@@ -6,24 +6,24 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3>User Management</h3>
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Kelola pengguna dari UserGate dan atur role/lokasi lokal.
             </p>
         </div>
 
-        <button type="button" class="btn btn-primary" id="btnCreateUser">
+        <button type="button" class="btn-solid theme-primary" id="btnCreateUser">
             + Tambah User
         </button>
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success">
+        <div class="alert theme-success">
             <?= esc(session()->getFlashdata('success')) ?>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger">
+        <div class="alert theme-danger">
             <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
@@ -57,7 +57,7 @@
                 <?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Tambah User</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -75,12 +75,12 @@
                     <div class="mb-3">
                         <label class="form-label">Password</label>
                         <input type="password" name="password" class="form-control" minlength="8" required>
-                        <small class="text-muted">Minimal 8 karakter.</small>
+                        <small class="fg-2">Minimal 8 karakter.</small>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -92,7 +92,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Edit User</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="modal-body">
 
@@ -105,24 +105,24 @@
                 -->
                 <form id="editUserProfileForm" method="post" action="">
                     <?= csrf_field() ?>
-                    <h6 class="text-uppercase text-muted small">Profil</h6>
+                    <h6 class="text-uppercase fg-2 small">Profil</h6>
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Nama Lengkap</label>
                             <input type="text" name="full_name" id="editUserFullName" class="form-control" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Email (UserGate)</label>
                             <input type="email" id="editUserEmail" class="form-control" disabled>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Status Akun (UserGate)</label>
-                            <select name="status" id="editUserStatus" class="form-select">
+                            <select name="status" id="editUserStatus" class="form-control">
                                 <option value="ACTIVE">ACTIVE</option>
                                 <option value="INACTIVE">INACTIVE</option>
                             </select>
                         </div>
-                        <div class="col-md-6 d-flex align-items-end">
+                        <div class="md:col-6 d-flex align-items-end">
                             <div class="form-check mb-2">
                                 <input type="checkbox" name="is_active" value="1"
                                        class="form-check-input" id="editUserActive">
@@ -133,13 +133,13 @@
                             <label class="form-label">Profile Akses</label>
                             <div class="border rounded p-3">
                                 <?php if (empty($profiles)): ?>
-                                    <div class="text-muted">Belum ada profile akses.</div>
+                                    <div class="fg-2">Belum ada profile akses.</div>
                                 <?php else: ?>
                                     <div class="mb-2">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary me-1 select-all-profiles">
+                                        <button type="button" class="btn btn-sm btn-outline theme-secondary me-1 select-all-profiles">
                                             Pilih Semua
                                         </button>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary unselect-all-profiles">
+                                        <button type="button" class="btn btn-sm btn-outline theme-secondary unselect-all-profiles">
                                             Kosongkan
                                         </button>
                                     </div>
@@ -152,21 +152,21 @@
                                                    for="editUserProfile<?= (int) $prof['id'] ?>">
                                                 <?= esc($prof['name']) ?>
                                                 <?php if (!empty($prof['description'])): ?>
-                                                    <small class="text-muted">— <?= esc($prof['description']) ?></small>
+                                                    <small class="fg-2">— <?= esc($prof['description']) ?></small>
                                                 <?php endif; ?>
                                             </label>
                                         </div>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
                             </div>
-                            <small class="text-muted">
+                            <small class="fg-2">
                                 Lokasi efektif user = gabungan lokasi dari profile yang dipilih.
                                 Kosong = tidak bisa akses lokasi apa pun.
                             </small>
                         </div
                     </div>
                     <div class="d-flex gap-2 mt-3">
-                        <button type="submit" class="btn btn-primary">Simpan Profil</button>
+                        <button type="submit" class="btn-solid theme-primary">Simpan Profil</button>
                     </div>
                 </form>
 
@@ -174,9 +174,9 @@
 
                 <form id="editUserRoleForm" method="post" action="">
                     <?= csrf_field() ?>
-                    <h6 class="text-uppercase text-muted small">Role (Lokal)</h6>
+                    <h6 class="text-uppercase fg-2 small">Role (Lokal)</h6>
                     <?php if (empty($assignableRoles)): ?>
-                        <div class="text-muted">Tidak ada role yang dapat Anda berikan.</div>
+                        <div class="fg-2">Tidak ada role yang dapat Anda berikan.</div>
                     <?php else: ?>
                         <div class="border rounded p-3">
                             <?php foreach ($assignableRoles as $role): ?>
@@ -187,14 +187,14 @@
                                     <label class="form-check-label"
                                            for="editUserRole<?= (int) $role['id'] ?>">
                                         <?= esc($role['name']) ?>
-                                        <span class="text-muted">(level <?= (int) $role['level'] ?>)</span>
+                                        <span class="fg-2">(level <?= (int) $role['level'] ?>)</span>
                                     </label>
                                 </div>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
                     <div class="d-flex gap-2 mt-3">
-                        <button type="submit" class="btn btn-warning" id="btnSaveUserRoles"
+                        <button type="submit" class="btn-solid theme-warning" id="btnSaveUserRoles"
                                 <?= empty($assignableRoles) ? 'disabled' : '' ?>>
                             Simpan Role
                         </button>
@@ -203,7 +203,7 @@
 
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Tutup</button>
             </div>
         </div>
     </div>
@@ -214,15 +214,15 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Detail User</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="modal-body">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="md:col-6">
                         <p class="mb-1"><strong>Username:</strong> <span id="detailUserUsername">-</span></p>
                         <p class="mb-1"><strong>Nama:</strong> <span id="detailUserName">-</span></p>
                     </div>
-                    <div class="col-md-6">
+                    <div class="md:col-6">
                         <p class="mb-1" id="detailUserUgRow"><strong>Email:</strong> <span id="detailUserEmail">-</span></p>
                         <p class="mb-1" id="detailUserUgStatusRow"><strong>Status UserGate:</strong> <span id="detailUserUgStatus">-</span></p>
                         <p class="mb-1"><strong>Status Lokal:</strong> <span id="detailUserLocalStatus">-</span></p>
@@ -238,8 +238,8 @@
                 <div id="detailUserLocations" class="mb-1"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                <button type="button" class="btn btn-primary" id="detailUserEdit">Edit User</button>
+                <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Tutup</button>
+                <button type="button" class="btn-solid theme-primary" id="detailUserEdit">Edit User</button>
             </div>
         </div>
     </div>
@@ -273,7 +273,7 @@
                 orderable: false,
                 render: function(roles) {
                     if (!roles || roles.length === 0) {
-                        return '<span class="text-muted">Belum ada role</span>';
+                        return '<span class="fg-2">Belum ada role</span>';
                     }
                     var html = '';
                     for (var i = 0; i < roles.length; i++) {
@@ -297,7 +297,7 @@
                 orderable: false,
                 searchable: false,
                 render: function(d, type, row) {
-                    return '<button type="button" class="btn btn-sm btn-outline-primary btn-detail" data-id="' + row.id + '">Detail</button> ' +
+                    return '<button type="button" class="btn btn-sm btn-outline theme-primary btn-detail" data-id="' + row.id + '">Detail</button> ' +
                         '<button type="button" class="btn btn-sm btn-warning btn-edit" data-id="' + row.id + '">Edit</button>';
                 }
             }
@@ -381,19 +381,19 @@
 
         var roles = row.roles || [];
         document.getElementById('detailUserRoles').innerHTML = roles.length === 0
-            ? '<div class="alert alert-warning mb-0">User belum memiliki role.</div>'
+            ? '<div class="alert theme-warning mb-0">User belum memiliki role.</div>'
             : '<div class="list-group">' + roles.map(function (r) {
                 return '<div class="list-group-item"><strong>' + Inventaris.esc(r.name) + '</strong>' +
-                    (r.description ? '<div class="text-muted small">' + Inventaris.esc(r.description) + '</div>' : '') +
+                    (r.description ? '<div class="fg-2 small">' + Inventaris.esc(r.description) + '</div>' : '') +
                     '</div>';
             }).join('') + '</div>';
 
         var locs = row.locations || [];
         document.getElementById('detailUserLocations').innerHTML = locs.length === 0
-            ? '<div class="alert alert-warning mb-0">User belum memiliki lokasi.</div>'
+            ? '<div class="alert theme-warning mb-0">User belum memiliki lokasi.</div>'
             : '<div class="list-group">' + locs.map(function (l) {
                 return '<div class="list-group-item"><strong>' + Inventaris.esc(l.name) + '</strong>' +
-                    '<div class="text-muted small">' +
+                    '<div class="fg-2 small">' +
                     Inventaris.esc(l.building || '-') + ' - ' +
                     Inventaris.esc(l.floor || '-') + ' - ' +
                     Inventaris.esc(l.room || '-') +

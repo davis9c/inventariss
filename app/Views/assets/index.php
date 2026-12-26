@@ -17,41 +17,41 @@ foreach ($locations as $location) {
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3>Barang / Aset</h3>
-            <p class="text-muted mb-0">
+            <p class="fg-2 mb-0">
                 Kelola seluruh barang inventaris.
             </p>
         </div>
 
         <div class="d-flex gap-2">
             <div class="dropdown">
-                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                <button type="button" class="btn-outline theme-secondary" data-bs-toggle="menu">
                     Lokasi: <?= esc($selectedLocationName) ?>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
+                <ul class="menu">
                     <li>
-                        <a class="dropdown-item<?= $locationId === null ? ' active' : '' ?>"
+                        <a class="menu-item<?= $locationId === null ? ' active' : '' ?>"
                            href="<?= base_url('assets') ?>">Semua Lokasi</a>
                     </li>
                     <?php foreach ($locations as $location): ?>
                         <li>
-                            <a class="dropdown-item<?= $locationId === (int) $location['id'] ? ' active' : '' ?>"
+                            <a class="menu-item<?= $locationId === (int) $location['id'] ? ' active' : '' ?>"
                                href="<?= base_url('assets?location_id=' . $location['id']) ?>"><?= esc($location['name']) ?></a>
                         </li>
                     <?php endforeach; ?>
                 </ul>
             </div>
             <div class="dropdown">
-                <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                <button type="button" class="btn-outline theme-success" data-bs-toggle="menu">
                     Export
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><button type="button" class="dropdown-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
-                    <li><button type="button" class="dropdown-item" data-export-format="csv">CSV (.csv)</button></li>
+                <ul class="menu">
+                    <li><button type="button" class="menu-item" data-export-format="xlsx">Excel (.xlsx)</button></li>
+                    <li><button type="button" class="menu-item" data-export-format="csv">CSV (.csv)</button></li>
                 </ul>
             </div>
             <button type="button"
-                class="btn btn-primary"
-                data-bs-toggle="modal"
+                class="btn-solid theme-primary"
+                data-bs-toggle="dialog"
                 data-bs-target="#createAssetModal">
             + Tambah Barang
         </button>
@@ -59,7 +59,7 @@ foreach ($locations as $location) {
     </div>
 
     <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success">
+        <div class="alert theme-success">
             <?= esc(session()->getFlashdata('success')) ?>
         </div>
     <?php endif; ?>
@@ -109,76 +109,76 @@ foreach ($locations as $location) {
                   novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title">Tambah Barang</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kode Barang</label>
                             <input type="text" name="asset_code" class="form-control" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Nama Barang</label>
                             <input type="text" name="name" class="form-control" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kategori</label>
-                            <select name="category_id" class="form-select" required>
+                            <select name="category_id" class="form-control" required>
                                 <option value="">-- Pilih Kategori --</option>
                                 <?php foreach ($categories as $category): ?>
                                     <option value="<?= $category['id'] ?>"><?= esc($category['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Unit</label>
-                            <select name="unit_id" class="form-select" required>
+                            <select name="unit_id" class="form-control" required>
                                 <option value="">-- Pilih Unit --</option>
                                 <?php foreach ($units as $unit): ?>
                                     <option value="<?= $unit['id'] ?>"><?= esc($unit['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Lokasi</label>
-                            <select name="location_id" class="form-select" required>
+                            <select name="location_id" class="form-control" required>
                                 <option value="">-- Pilih Lokasi --</option>
                                 <?php foreach ($locations as $location): ?>
                                     <option value="<?= $location['id'] ?>"><?= esc($location['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Brand</label>
                             <input type="text" name="brand" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Model</label>
                             <input type="text" name="model" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Serial Number</label>
                             <input type="text" name="serial_number" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Tahun Perolehan</label>
                             <input type="number" name="acquisition_year" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Harga Perolehan</label>
                             <input type="number" step="0.01" name="acquisition_price" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kondisi</label>
-                            <select name="condition_status" class="form-select" required>
+                            <select name="condition_status" class="form-control" required>
                                 <option value="Baik">Baik</option>
                                 <option value="Rusak Ringan">Rusak Ringan</option>
                                 <option value="Rusak Berat">Rusak Berat</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Status</label>
-                            <select name="asset_status" class="form-select" required>
+                            <select name="asset_status" class="form-control" required>
                                 <option value="Aktif">Aktif</option>
                                 <option value="Dipinjam">Dipinjam</option>
                                 <option value="Tidak Digunakan">Tidak Digunakan</option>
@@ -192,8 +192,8 @@ foreach ($locations as $location) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -209,74 +209,74 @@ foreach ($locations as $location) {
             <form id="editAssetForm" method="post" class="needs-validation" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title">Edit Barang</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kode Barang</label>
                             <input type="text" name="asset_code" class="form-control" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Nama Barang</label>
                             <input type="text" name="name" class="form-control" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kategori</label>
-                            <select name="category_id" class="form-select" required>
+                            <select name="category_id" class="form-control" required>
                                 <?php foreach ($categories as $category): ?>
                                     <option value="<?= $category['id'] ?>"><?= esc($category['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Unit</label>
-                            <select name="unit_id" class="form-select" required>
+                            <select name="unit_id" class="form-control" required>
                                 <?php foreach ($units as $unit): ?>
                                     <option value="<?= $unit['id'] ?>"><?= esc($unit['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Lokasi</label>
-                            <select name="location_id" class="form-select" disabled>
+                            <select name="location_id" class="form-control" disabled>
                                 <?php foreach ($locations as $location): ?>
                                     <option value="<?= $location['id'] ?>"><?= esc($location['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <div class="form-text">Lokasi diubah lewat Mutasi Aset agar tercatat di pergerakan stok.</div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Brand</label>
                             <input type="text" name="brand" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Model</label>
                             <input type="text" name="model" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Serial Number</label>
                             <input type="text" name="serial_number" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Tahun Perolehan</label>
                             <input type="number" name="acquisition_year" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Harga Perolehan</label>
                             <input type="number" step="0.01" name="acquisition_price" class="form-control">
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Kondisi</label>
-                            <select name="condition_status" class="form-select" required>
+                            <select name="condition_status" class="form-control" required>
                                 <option value="Baik">Baik</option>
                                 <option value="Rusak Ringan">Rusak Ringan</option>
                                 <option value="Rusak Berat">Rusak Berat</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="md:col-6">
                             <label class="form-label">Status</label>
-                            <select name="asset_status" class="form-select" required>
+                            <select name="asset_status" class="form-control" required>
                                 <option value="Aktif">Aktif</option>
                                 <option value="Dipinjam">Dipinjam</option>
                                 <option value="Tidak Digunakan">Tidak Digunakan</option>
@@ -290,8 +290,8 @@ foreach ($locations as $location) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Batal</button>
+                    <button type="submit" class="btn-solid theme-primary">Simpan</button>
                 </div>
             </form>
         </div>
@@ -320,9 +320,9 @@ foreach ($locations as $location) {
     }
 
     function actionHtml(row) {
-        var detailUrl = Inventaris.baseUrl + 'assets/' + row.id;
+        var detailUrl = Inventaris.baseUrl + 'assets/' + row.public_id;
         var buttons =
-            '<a href="' + detailUrl + '" class="btn btn-sm btn-outline-primary">Detail</a> ' +
+            '<a href="' + detailUrl + '" class="btn btn-sm btn-outline theme-primary">Detail</a> ' +
             '<button type="button" class="btn btn-sm btn-warning btn-edit-asset" data-id="' + row.id + '">Edit</button> ' +
             '<button type="button" class="btn btn-sm btn-danger btn-delete-asset" data-id="' + row.id + '" data-name="' + Inventaris.esc(row.name) + '">Hapus</button>';
         return '<div class="text-nowrap">' + buttons + '</div>';
@@ -333,7 +333,7 @@ foreach ($locations as $location) {
     // yang tidak ada di tabel assets.
     function thumbHtml(row) {
         if (!row.image_id) {
-            return '<span class="text-muted small">-</span>';
+            return '<span class="fg-2 small">-</span>';
         }
 
         // Hanya width yang dibatasi, tanpa height dan tanpa object-fit:
@@ -383,7 +383,7 @@ foreach ($locations as $location) {
         else editModal.show();
     }
 
-    // Dipakai untuk ?edit=<id>, ketika baris tidak ada di tabel.
+    // Dipakai untuk ?edit=<public_id>, ketika baris tidak ada di tabel.
     // show()?format=json juga menjaga agar aset di lokasi yang tidak
     // boleh diakses tidak pernah terisi ke modal.
     function openEditById(id) {
@@ -459,7 +459,7 @@ foreach ($locations as $location) {
     });
 
     // Deep link dari /assets/create dan /assets/edit/<id> yang
-    // diarahkan ke /assets?create=1 dan /assets?edit=<id>.
+    // diarahkan ke /assets?create=1 dan /assets?edit=<public_id>.
     var params = new URLSearchParams(window.location.search);
     var wantCreate = params.get('create') === '1';
     var wantEdit = params.get('edit');

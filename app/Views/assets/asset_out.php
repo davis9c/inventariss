@@ -8,12 +8,12 @@
     <div class="card shadow-sm mt-4">
         <div class="card-body">
 
-            <div class="alert alert-info">
+            <div class="alert theme-info">
                 <strong><?= esc($asset['asset_code']) ?></strong>
                 - <?= esc($asset['name']) ?>
             </div>
 
-            <p class="text-muted">
+            <p class="fg-2">
                 Barang yang dicatat keluar akan berada di luar tanggung jawab
                 perusahaan (misal: dikirim ke vendor, diberikan, atau dikeluarkan).
                 Lokasi tujuan eksternal tidak perlu dibuat sebagai lokasi internal.
@@ -28,7 +28,7 @@
 
                 <?php if (session()->getFlashdata('error')): ?>
 
-                    <div class="alert alert-danger">
+                    <div class="alert theme-danger">
                         <?= esc(session()->getFlashdata('error')) ?>
                     </div>
 
@@ -37,7 +37,7 @@
                 <div class="row">
 
                     <!-- Tanggal -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Tanggal Keluar</label>
 
                         <input type="date"
@@ -54,7 +54,7 @@
                     </div>
 
                     <!-- Alasan -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Alasan</label>
 
                         <input type="text"
@@ -71,7 +71,7 @@
                     </div>
 
                     <!-- Keterangan -->
-                    <div class="col-md-4 mb-3">
+                    <div class="md:col-4 mb-3">
                         <label class="form-label">Keterangan</label>
 
                         <input type="text"
@@ -84,12 +84,12 @@
                 </div>
 
                 <button type="submit"
-                    class="btn btn-danger">
+                    class="btn-solid theme-danger">
                     Simpan Barang Keluar
                 </button>
 
-                <a href="<?= base_url('assets/' . $asset['id']) ?>"
-                    class="btn btn-secondary">
+                <a href="<?= base_url('assets/' . $asset['public_id']) ?>"
+                    class="btn-solid theme-secondary">
                     Batal
                 </a>
 
